@@ -55,4 +55,5 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
 - Read env only via `CONSTANTS`; when adding a new variable, use literal
   `process.env.NEXT_PUBLIC_X` access in `app-config.ts`, and add it to `.env.example` and the table above.
 - Import alias `@/*` maps to the repo root.
-- Commit messages follow `feat: … :sk` / `fix: … :sk` style used in history.
+- Commit messages follow `feat: … :<user initials>` / `fix: … :<user initials>`.
+  Use the initials of the person making the commit, and ask them if unknown.
