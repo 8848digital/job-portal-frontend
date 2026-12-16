@@ -47,7 +47,7 @@ const FeaturedJobsGridCard = ({
                 className="bg-regent-opacity-15 text-denim font-size-3 rounded-3"
               >
                 <i className="icon icon-pin-3 mr-2 font-weight-bold"></i>{" "}
-                On-Site/Remote
+                On-Site
               </a>
             </li>
             <li>
