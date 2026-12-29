@@ -91,7 +91,12 @@ const Register: React.FC = () => {
                 onSubmit={async (values) => {
                   console.log(values);
                   try {
-                    const response = await RegisterPost(values);
+                    // The stored address is the one the upload answered, not a path built
+                    // from the name of the file on the visitor's computer.
+                    const response = await RegisterPost({
+                      ...values,
+                      resume: uploadResponse || values.resume,
+                    });
                     console.log("sign up api res", response);
                     if (response.msg === "success") {
                       toast.success("Registration successful", {
