@@ -7,7 +7,8 @@ const CreateJobApplicantAPI = async (
   designation: string,
   name: string,
   status: string,
-  resume?: string
+  resume?: string,
+  consent?: number
 ) => {
   console.log("applicant creation", token, designation, name, status, resume);
 
@@ -19,6 +20,10 @@ const CreateJobApplicantAPI = async (
   )}&name=${encodeURIComponent(name)}&status=${status}`;
   if (resume) {
     params += `&resume=${encodeURIComponent(resume)}`;
+  }
+  // Sent only when the applicant ticked the consent box in the apply dialog.
+  if (consent === 1) {
+    params += `&consent=1`;
   }
   const config = {
     headers: {

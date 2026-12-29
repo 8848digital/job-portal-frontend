@@ -30,6 +30,7 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
 | `NEXT_PUBLIC_API_BASE_URL` | Frappe backend base URL (no trailing slash) | `https://careersportal.8848digital.com` |
 | `NEXT_PUBLIC_API_MANDATE_PARAMS` | SDK API method path appended to the base URL | `/api/method/job_portal.sdk.api` |
 | `NEXT_PUBLIC_API_VERSION` | Default `?version=` sent to the SDK API | `v2` |
+| `NEXT_PUBLIC_PRIVACY_URL` | Privacy page linked from the apply consent box; the link is hidden when empty | *(empty)* |
 | `NEXT_PUBLIC_SITE_URL` | Public URL of this frontend (used for the reset-password email link) | `https://careers.8848digital.com` |
 
 `.env` is git-ignored; only `.env.example` is committed. Anything with the

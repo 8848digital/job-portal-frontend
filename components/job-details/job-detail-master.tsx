@@ -7,6 +7,10 @@ import { useSelector } from "react-redux";
 import { get_access_token } from "@/store/slices/auth_slice/login_slice";
 import { useRouter } from "next/router";
 import ApplyJobModal from "@/components/ApplyJobModal";
+import JobSectionsView, {
+  hasSectionContent,
+} from "@/components/job-details/job-sections";
+import JobDescriptionHtml from "@/components/job-details/job-description-html";
 
 const JobDetailMaster = ({
   isLoading,
@@ -310,12 +314,25 @@ const JobDetailMaster = ({
                         {/* <p className="font-size-4 font-weight-semibold text-black-2 mb-7">
                           Job Description
                         </p> */}
-                        <div
-                          dangerouslySetInnerHTML={{
-                            __html: data?.message?.data?.custom_job_description,
-                          }}
-                          className="description-html font-size-4 text-dark mb-7"
-                        />
+                        {(data?.message?.data?.has_assessment === true ||
+                          data?.message?.data?.has_assessment === 1) && (
+                          <p
+                            className="alert alert-info font-size-4 py-4 mb-7"
+                            role="note"
+                          >
+                            Applicants for this role receive an online
+                            assessment by email after applying.
+                          </p>
+                        )}
+                        {hasSectionContent(data?.message?.data?.sections) ? (
+                          <JobSectionsView
+                            sections={data?.message?.data?.sections}
+                          />
+                        ) : (
+                          <JobDescriptionHtml
+                            html={data?.message?.data?.custom_job_description}
+                          />
+                        )}
                         {/* <p className="font-size-4 text-black-2 mb-7">
                           {data?.message?.data?.custom_job_description}
                         </p> */}
