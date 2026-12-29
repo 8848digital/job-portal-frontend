@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Button, Form, Modal, Spinner } from "react-bootstrap";
 import UploadFileApi from "@/services/api/auth_api/upload_file_api";
+import { CONSTANTS } from "@/services/config/app-config";
 
 interface ApplyJobModalProps {
   show: boolean;
@@ -11,7 +12,8 @@ interface ApplyJobModalProps {
     designation: string,
     name: string,
     status: string,
-    resume?: string
+    resume?: string,
+    consent?: number
   ) => Promise<any>;
 }
 
@@ -28,6 +30,7 @@ const ApplyJobModal = ({
   const [msgError, setMsgError] = useState<string | null>(null);
   const [uploadedFileUrl, setUploadedFileUrl] = useState<string>("");
   const [uploadedFileName, setUploadedFileName] = useState<string>("");
+  const [consentGiven, setConsentGiven] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleClose = () => {
@@ -36,6 +39,7 @@ const ApplyJobModal = ({
     setMsgSuccess(null);
     setUploadedFileUrl("");
     setUploadedFileName("");
+    setConsentGiven(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
     onClose();
   };
@@ -91,7 +95,7 @@ const ApplyJobModal = ({
   };
 
   const handleApply = async () => {
-    if (!uploadedFileUrl) return;
+    if (!uploadedFileUrl || !consentGiven) return;
 
     setMsgError(null);
     setMsgSuccess(null);
@@ -102,7 +106,8 @@ const ApplyJobModal = ({
         designation,
         jobName,
         "Apply",
-        uploadedFileUrl
+        uploadedFileUrl,
+        1
       );
 
       console.log("applyRes response in modal:", applyRes);
@@ -132,6 +137,7 @@ const ApplyJobModal = ({
       setMsgSuccess("Successfully applied for the job!");
       setUploadedFileUrl("");
       setUploadedFileName("");
+      setConsentGiven(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
       setTimeout(() => {
         setMsgSuccess(null);
@@ -147,6 +153,10 @@ const ApplyJobModal = ({
   };
 
   const isBusy = uploading || applying;
+  // Only a web address or a path of this site is used as the privacy link.
+  const privacyUrl = /^(https?:\/\/|\/)/i.test(CONSTANTS.PRIVACY_URL)
+    ? CONSTANTS.PRIVACY_URL
+    : "";
 
   return (
     <Modal
@@ -263,6 +273,39 @@ const ApplyJobModal = ({
           disabled={isBusy}
         />
 
+        {/* Consent: required before the application can be sent */}
+        <div className="form-check mt-6">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            id="apply-consent-checkbox"
+            checked={consentGiven}
+            onChange={(e) => setConsentGiven(e.target.checked)}
+            disabled={isBusy}
+            required
+            aria-required="true"
+          />
+          <label
+            className="form-check-label font-size-3 text-black-2"
+            htmlFor="apply-consent-checkbox"
+          >
+            I agree that 8848 Digital LLP may store and use my details and
+            resume to process this job application.
+          </label>
+          {privacyUrl && (
+            <div className="font-size-3 mt-2">
+              <a
+                href={privacyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary"
+              >
+                Read the privacy policy
+              </a>
+            </div>
+          )}
+        </div>
+
         {/* Feedback alerts */}
         {msgSuccess && (
           <div className="alert alert-success font-size-4 py-4 mt-6 mb-0 d-flex align-items-center">
@@ -291,7 +334,7 @@ const ApplyJobModal = ({
         <Button
           className="btn btn-green text-uppercase rounded-5 py-5 px-7 font-size-4 font-weight-semibold d-flex align-items-center gap-2"
           onClick={handleApply}
-          disabled={!uploadedFileUrl || isBusy}
+          disabled={!uploadedFileUrl || !consentGiven || isBusy}
           style={{ border: "none" }}
         >
           {applying ? (

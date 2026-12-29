@@ -38,6 +38,16 @@ const AppliedJobsCard = ({ isLoading, data, error }: ProfileInterface) => {
                 {/* <div style={{ position: "absolute", top: "24px", right: "24px", zIndex: 10 }}>
                   <ResumeScore score={job.custom_score} label={job.custom_label} size={88} />
                 </div> */}
+                {/* Application status from HRMS, shown only when the API sends it */}
+                {typeof job?.custom_hrms_stage === "string" &&
+                  job.custom_hrms_stage.trim() !== "" && (
+                    <p className="font-size-3 text-gray mb-0 pt-4">
+                      Status:{" "}
+                      <span className="font-weight-semibold text-black-2">
+                        {job.custom_hrms_stage.trim()}
+                      </span>
+                    </p>
+                  )}
                 <div className="d-flex pt-8">
                   <ul className="list-unstyled mb-1 d-flex flex-wrap">
                     <li>

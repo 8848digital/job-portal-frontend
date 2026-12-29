@@ -151,7 +151,8 @@ const useJobsList = () => {
     designation: string,
     name: string,
     status: string,
-    resume?: string
+    resume?: string,
+    consent?: number
   ) => {
     console.log("token", tokenFromStore.token);
     if (
@@ -164,7 +165,8 @@ const useJobsList = () => {
         designation,
         name,
         status,
-        resume
+        resume,
+        consent
       );
       // console.log(
       //   "applicant creation api successfull in hook",

@@ -13,6 +13,8 @@ export const CONSTANTS = {
   SITE_URL: stripTrailingSlash(
     process.env.NEXT_PUBLIC_SITE_URL || "https://careers.8848digital.com"
   ),
+  // Address of the privacy page linked from the apply consent box. Empty = no link.
+  PRIVACY_URL: (process.env.NEXT_PUBLIC_PRIVACY_URL || "").trim(),
   CAREER_OPPORTUNITIES_PORTAL: true,
   CANDIDATE_EVALUATION_PORTAL: true,
 };
