@@ -1,6 +1,9 @@
 import ChangePassword from "@/components/ChangePassword";
+import useRequireLogin from "@/hooks/use-require-login";
 
-const resetPassword = () => {
+const ChangePasswordPage = () => {
+  const signedIn = useRequireLogin();
+  if (!signedIn) return null;
   return (
     <>
       <ChangePassword />
@@ -8,4 +11,4 @@ const resetPassword = () => {
   );
 };
 
-export default resetPassword;
+export default ChangePasswordPage;

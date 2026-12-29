@@ -51,7 +51,9 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
 ## Conventions
 
 - Build API URLs as `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}?version=${CONSTANTS.VERSION}&method=<method>&entity=<entity>`.
-  Frappe built-ins (`/api/method/logout`, `/api/method/upload_file`) use `CONSTANTS.API_BASE_URL` directly.
+  Frappe built-ins (`/api/method/logout`) use `CONSTANTS.API_BASE_URL` directly.
+- Resume upload goes through the same SDK URL (entity `resume_upload`, method `upload`, multipart field `file`)
+  and sends no key. Never put an API key or secret in this code: it ships to every browser.
 - Files uploaded to Frappe return relative paths — prefix them with `CONSTANTS.API_BASE_URL`.
 - Read env only via `CONSTANTS`; when adding a new variable, use literal
   `process.env.NEXT_PUBLIC_X` access in `app-config.ts`, and add it to `.env.example` and the table above.

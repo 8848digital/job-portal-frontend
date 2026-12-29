@@ -1,24 +1,35 @@
 import { CONSTANTS } from "@/services/config/app-config";
 import axios from "axios";
 
+// Uploads a resume through the portal's own guest call (entity `resume_upload`,
+// method `upload`). No key is sent. The whole axios response is returned: the
+// callers read `data.message.file_url`, or `data.message.error` when the portal
+// refuses the file.
 const UploadFileApi = async (request: any) => {
   let response: any;
+  const version = CONSTANTS.VERSION;
+  const method = "upload";
+  const entity = "resume_upload";
 
   const formData = new FormData();
-  console.log("register api formData", formData);
+  formData.append("version", version);
+  formData.append("method", method);
+  formData.append("entity", entity);
   formData.append("file", request.file);
 
   const config = {
     headers: {
       "Content-Type": "multipart/form-data",
       Accept: "application/json",
-      Authorization: "token 4b1690b4e3df667:26b5c8c66c432cc",
     },
   };
   await axios
-    .post(`${CONSTANTS.API_BASE_URL}/api/method/upload_file`, formData, config)
+    .post(
+      `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}`,
+      formData,
+      config
+    )
     .then((res) => {
-      console.log(res, "response in api");
       response = res;
     })
     .catch((err) => {
