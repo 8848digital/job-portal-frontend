@@ -44,7 +44,8 @@ const Register: React.FC = () => {
       setErrorInUploadingFile(false);
       try {
         const response = await UploadFileApi({ file: newSelectedFile });
-        if (response?.status === 200) {
+        // A refused file also answers 200, without a file_url.
+        if (response?.status === 200 && response?.data?.message?.file_url) {
           setUploadResponse(response?.data?.message?.file_url);
           setSelectedFile(newSelectedFile);
         } else {
