@@ -24,6 +24,18 @@ export const CONSTANTS = {
   CANDIDATE_EVALUATION_PORTAL: true,
 };
 
+/**
+ * Full public address of a path of this site, for search engines and link previews;
+ * empty when NEXT_PUBLIC_SITE_URL is not set to an http(s) address.
+ */
+export const publicUrl = (path: string): string => {
+  const site = stripTrailingSlash((process.env.NEXT_PUBLIC_SITE_URL || "").trim());
+  return /^https?:\/\/[^/]/i.test(site) ? `${site}${path}` : "";
+};
+
+/** Path of the page of an opening. */
+export const jobPath = (name: string): string => `/job-details/${encodeURIComponent(name)}`;
+
 /** Names of two fields in the portal's rows; /api/portal gives them plainer ones. */
 export const FIELDS =
   process.env.PORTAL_PROXY === "1"

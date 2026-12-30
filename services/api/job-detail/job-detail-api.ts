@@ -2,14 +2,20 @@ import { CONSTANTS } from "@/services/config/app-config";
 import axios from "axios";
 import { failureText, readAnswer } from "@/services/api/portal-message";
 
-/** An opening as `{message: {data}}`, or `{refusal}` with a text to show. Throws when the call itself fails. */
-const GETJobDetailAPI = async (jobID: any) => {
-  let name = String(jobID ?? "");
+/** The name of an opening from the address of its page. */
+export const openingName = (jobID: unknown): string => {
+  const name = String(jobID ?? "");
   try {
-    name = decodeURIComponent(name);
+    return decodeURIComponent(name);
   } catch {
     // A "%" that is not an escape: the name is used as it is.
+    return name;
   }
+};
+
+/** An opening as `{message: {data}}`, or `{refusal}` with a text to show. Throws when the call itself fails. */
+const GETJobDetailAPI = async (jobID: any) => {
+  const name = openingName(jobID);
   const body = await axios
     .get(
       `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}?version=${CONSTANTS.VERSION}&method=job_opening_details&entity=job_opening&name=${encodeURIComponent(name)}`,

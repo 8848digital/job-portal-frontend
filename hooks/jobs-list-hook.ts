@@ -6,13 +6,15 @@ import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { get_access_token } from "@/store/slices/auth_slice/login_slice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import useProfileQuery from "./profile_hooks";
 import { forgetReferral, referralFor } from "./job-detail/referral";
 import { visitSource } from "./visit-source";
+import type { ListedJob } from "@/server/job-fields";
 
-const useJobsList = () => {
+/** `serverJobs` are the openings the page was built with; they are shown at once and read again. */
+const useJobsList = (serverJobs?: ListedJob[]) => {
   // console.log("query client check");
   const router = useRouter();
   const tokenFromStore = useSelector(get_access_token);
@@ -20,11 +22,12 @@ const useJobsList = () => {
 
   let designationSet: any;
 
-  const [jobsListQuery, setJobsListQuery] = useState({
-    isLoading: true,
-    data: [],
+  const [jobsListQuery, setJobsListQuery] = useState<any>({
+    isLoading: !serverJobs,
+    data: serverJobs || [],
     error: "",
   });
+  const hasServerJobs = useRef(Boolean(serverJobs));
   const [selectedFilters, setSelectedFilters] = useState<any>([]);
   // const JobsListQuery: any = useQuery({
   //   queryFn: (filters?: any) => GetJobsListAPI(filters),
@@ -105,15 +108,21 @@ const useJobsList = () => {
 
     // Use the new URL for navigation
 
-    await router.push(url);
+    // Only the list changes: the page is not asked from the server again.
+    await router.push(url, undefined, { shallow: true });
   };
 
   const getJobsListingDataFunction = async () => {
-    setJobsListQuery({
-      isLoading: true,
-      data: [],
-      error: "",
-    });
+    // The first read of a page that already has its openings happens unseen.
+    const unseen = hasServerJobs.current && !router?.query?.filter;
+    hasServerJobs.current = false;
+    if (!unseen) {
+      setJobsListQuery({
+        isLoading: true,
+        data: [],
+        error: "",
+      });
+    }
     let url_query: any = [];
     if (router?.query?.filter) {
       try {
@@ -129,6 +138,7 @@ const useJobsList = () => {
       const data: any = await GetJobsListAPI(url_query);
       setJobsListQuery({ isLoading: false, data, error: "" });
     } catch (error: any) {
+      if (unseen) return;
       setJobsListQuery({ isLoading: false, data: [], error: error?.message || GENERIC_ERROR });
     }
   };

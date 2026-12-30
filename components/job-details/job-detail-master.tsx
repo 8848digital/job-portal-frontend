@@ -356,6 +356,7 @@ const JobDetailMaster = ({
                         ) : (
                           <JobDescriptionHtml
                             html={data?.message?.data?.[FIELDS.description]}
+                            lines={data?.message?.data?.description_text}
                           />
                         )}
                         {/* <p className="font-size-4 text-black-2 mb-7">

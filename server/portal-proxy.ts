@@ -5,7 +5,7 @@ import { isIP } from "net";
 // The address comes from PORTAL_URL of the server; it is never sent to a browser
 // and never taken from a request.
 
-const SDK_PATH = "/api/method/job_portal.sdk.api";
+export const SDK_PATH = "/api/method/job_portal.sdk.api";
 export const MAX_BODY_BYTES = 12 * 1024 * 1024;
 const TIMEOUT_MS = 60000;
 const TOKEN = /^token [\w-]{1,200}:[\w-]{1,200}$/;
@@ -16,19 +16,23 @@ const DROPPED = ["doctype", "owner", "modified_by", "docstatus", "idx", "parent"
 const RENAMED: Record<string, string> = {
   custom_hrms_stage: "application_stage",
   custom_job_description: "job_description",
+  custom_city: "city",
 };
 const PASSED_STATUS = [401, 403, 404, 413, 417, 429];
 
-/** The portal's address, or null when PORTAL_URL is not a plain http(s) address. */
-export const portalOrigin = (): string | null => {
+/** The origin of a plain http(s) address without a path, else null. */
+export const plainOrigin = (address: string): string | null => {
   try {
-    const url = new URL(process.env.PORTAL_URL || "");
+    const url = new URL(address);
     const plain = !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash;
     return plain && /^https?:$/.test(url.protocol) ? url.origin : null;
   } catch {
     return null;
   }
 };
+
+/** The portal's address, or null when PORTAL_URL is not a plain http(s) address. */
+export const portalOrigin = (): string | null => plainOrigin(process.env.PORTAL_URL || "");
 
 /**
  * The visitor's network address, which the portal's limits are counted by. Each
@@ -71,6 +75,8 @@ const clean = (value: unknown): unknown => {
 export interface ProxyAnswer {
   status: number;
   body: { message?: unknown };
+  /** The portal answered with an empty object. */
+  empty?: boolean;
 }
 
 /** An answer without a text: the browser's code has its own for every status. */
@@ -86,7 +92,8 @@ export const callPortal = async (
   verb: string,
   route: Record<string, string>,
   fields: Record<string, string>,
-  file: File | null
+  file: File | null,
+  timeoutMs = TIMEOUT_MS
 ): Promise<ProxyAnswer> => {
   const query = new URLSearchParams(verb === "GET" ? { ...fields, ...route } : route);
   let body: BodyInit | undefined;
@@ -104,7 +111,7 @@ export const callPortal = async (
       headers: headersFor(request),
       body,
       redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (answer.status !== 200) {
       return refusedAnswer(PASSED_STATUS.indexOf(answer.status) !== -1 ? answer.status : 502);
@@ -112,7 +119,7 @@ export const callPortal = async (
     const data = await answer.json();
     const message = clean(data?.message);
     if (message && typeof message === "object") delete (message as Record<string, unknown>).exec_time;
-    return { status: 200, body: { message } };
+    return { status: 200, body: { message }, empty: JSON.stringify(data) === "{}" };
   } catch {
     // Not reached, too slow, or not JSON. The reason stays here: it names the portal.
     console.error("The portal did not answer a call.");
