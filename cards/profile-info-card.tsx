@@ -2,6 +2,7 @@ import { ProfileInterface } from "@/interfaces/profile-interface";
 import { CONSTANTS } from "@/services/config/app-config";
 import UploadFileApi from "@/services/api/auth_api/upload_file_api";
 import UpdateProfileAPI from "@/services/api/profile_api/update_profile_api";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { get_access_token } from "@/store/slices/auth_slice/login_slice";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
@@ -14,8 +15,6 @@ import {
 } from "@/validation/phoneValidation";
 
 const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface) => {
-  console.log("profile@@ data", data);
-
   // ── Token from Redux (same source as all other API calls in the app) ────────
   const authState = useSelector(get_access_token);
   const token = authState?.token ?? "";
@@ -93,29 +92,17 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
       if (selectedFile) {
         const uploadRes = await UploadFileApi({ file: selectedFile });
 
-        // UploadFileApi returns a string on network error
-        if (typeof uploadRes === "string") {
+        if (uploadRes?.msg !== "success" || !uploadRes.file_url) {
           // Show error inside modal, do not close
           setSelectedFile(null);
           if (fileInputRef.current) fileInputRef.current.value = "";
-          setSaveError(`Resume upload failed: ${uploadRes}`);
-          setSaving(false);
-          return;
-        }
-
-        // Check for API-level error in response body
-        const uploadMsg = uploadRes?.data?.message;
-        if (uploadMsg?.msg === "error" || uploadMsg?.error) {
-          // Show error inside modal, do not close
-          setSelectedFile(null);
-          if (fileInputRef.current) fileInputRef.current.value = "";
-          setSaveError(uploadMsg?.error ?? "Resume upload failed.");
+          setSaveError(uploadRes?.error || GENERIC_ERROR);
           setSaving(false);
           return;
         }
 
         // Extract file_url from successful response
-        resumeUrl = uploadMsg?.file_url ?? "";
+        resumeUrl = uploadRes.file_url;
       }
 
       // Step 2 — update profile (only include resume if a new file was uploaded)
@@ -127,9 +114,9 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
       });
 
       // Check for API-level error in update response
-      if (updateRes?.message?.msg === "error" || updateRes?.message?.error) {
+      if (updateRes?.msg !== "success") {
         // Show error inside modal, do not close
-        setSaveError(updateRes?.message?.error ?? "Profile update failed.");
+        setSaveError(updateRes?.error || GENERIC_ERROR);
         setSaving(false);
         return;
       }
@@ -146,11 +133,10 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
         onRefresh?.();
       }, 2000);
     } catch (err: any) {
-      console.error(err);
       // Show error inside modal, do not close
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
-      setSaveError("Failed to update profile. Please try again.");
+      setSaveError(GENERIC_ERROR);
     } finally {
       setSaving(false);
     }

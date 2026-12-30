@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Formik, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { Form as BootstrapForm, Button } from "react-bootstrap";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -19,7 +20,7 @@ import ResetPasswordAPI from "@/services/api/auth_api/reset_password_api";
 
 const SignupValidationSchema = Yup.object().shape({
   email: Yup.string().email("Invalid email").required("Email is required"),
-  new_password: Yup.string().required("Name is required"),
+  new_password: Yup.string().required("New Password is required"),
   confirm_password: Yup.string()
     .required("Confirm Password is required")
     .oneOf([Yup.ref("new_password")], "Passwords must match"),
@@ -67,20 +68,20 @@ const ResetPassword: React.FC = () => {
                       values.new_password
                       //   login?.token
                     );
-                    if (response === "success") {
+                    if (response?.msg === "success") {
                       toast.success("Password Reset successful", {
                         autoClose: 3000,
                         className: "custom-toast",
                       });
                       router.push("/login");
-                    } else if (response === "error") {
-                      toast.error(response, {
+                    } else {
+                      toast.error(response?.error || GENERIC_ERROR, {
                         autoClose: 5000,
                         className: "custom-toast",
                       });
                     }
                   } catch (error) {
-                    console.error("password Reset Error:", error);
+                    toast.error(GENERIC_ERROR, { className: "custom-toast" });
                   }
                 }}
               >

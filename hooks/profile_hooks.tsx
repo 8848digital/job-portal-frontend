@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { get_access_token } from "@/store/slices/auth_slice/login_slice";
 import GetAppliedJobAPI from "@/services/api/profile_api/applied_jobs_api";
 import GetProfileAPI from "@/services/api/profile_api/profile_api";
@@ -9,20 +10,20 @@ const useProfileQuery = () => {
   const dispatch = useDispatch();
   const token = useSelector(get_access_token);
 
-  const [profileQuery, setProfileQuery] = useState({
+  const [profileQuery, setProfileQuery] = useState<any>({
     isLoading: true,
     data: [],
-    error: false,
+    error: "",
   });
-  const [appliedJobsQuery, setAppliedJobsQuery] = useState({
+  const [appliedJobsQuery, setAppliedJobsQuery] = useState<any>({
     isLoading: true,
     data: [],
-    error: false,
+    error: "",
   });
-  const [savedJobsQuery, setSavedJobsQuery] = useState({
+  const [savedJobsQuery, setSavedJobsQuery] = useState<any>({
     isLoading: true,
     data: [],
-    error: false,
+    error: "",
   });
 
   const fetchProfileData = async () => {
@@ -31,14 +32,13 @@ const useProfileQuery = () => {
       setProfileQuery({
         isLoading: false, // Set isLoading to false when data is successfully fetched
         data: response,
-        error: false,
+        error: "",
       });
-    } catch (error) {
-      console.error("Error fetching profile data:", error);
+    } catch (error: any) {
       setProfileQuery({
         isLoading: false, // Set isLoading to false when there's an error
         data: [],
-        error: true,
+        error: error?.message || GENERIC_ERROR,
       });
     }
   };
@@ -49,14 +49,13 @@ const useProfileQuery = () => {
       setAppliedJobsQuery({
         isLoading: false, // Set isLoading to false when data is successfully fetched
         data: response,
-        error: false,
+        error: "",
       });
-    } catch (error) {
-      console.error("Error fetching applied jobs data:", error);
+    } catch (error: any) {
       setAppliedJobsQuery({
         isLoading: false, // Set isLoading to false when there's an error
         data: [],
-        error: true,
+        error: error?.message || GENERIC_ERROR,
       });
     }
   };
@@ -67,14 +66,13 @@ const useProfileQuery = () => {
       setSavedJobsQuery({
         isLoading: false, // Set isLoading to false when data is successfully fetched
         data: response,
-        error: false,
+        error: "",
       });
-    } catch (error) {
-      console.error("Error fetching saved jobs data:", error);
+    } catch (error: any) {
       setSavedJobsQuery({
         isLoading: false, // Set isLoading to false when there's an error
         data: [],
-        error: true,
+        error: error?.message || GENERIC_ERROR,
       });
     }
   };

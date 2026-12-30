@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { Form as BootstrapForm, FormCheck } from "react-bootstrap";
 import Link from "next/link";
 import { useDispatch } from "react-redux";
@@ -49,21 +50,24 @@ const Login = () => {
                       values.usr,
                       values.pwd
                     );
-                    if (response.msg === "success") {
+                    const signedIn: any =
+                      response?.msg === "success"
+                        ? await dispatch(fetchAccessToken(values) as any)
+                        : undefined;
+                    if (signedIn?.payload?.data?.access_token) {
                       toast.success("Login successful", {
                         autoClose: 3000,
                         className: "custom-toast",
                       });
-                      dispatch(fetchAccessToken(values) as any);
                       router.push("/");
-                    } else if (response.msg === "error") {
-                      toast.error(response.error, {
+                    } else {
+                      toast.error(signedIn?.payload?.error || response?.error || GENERIC_ERROR, {
                         autoClose: 5000,
                         className: "custom-toast",
                       });
                     }
                   } catch (error) {
-                    console.error("Registration Error:", error);
+                    toast.error(GENERIC_ERROR, { className: "custom-toast" });
                   }
                 }}
               >

@@ -3,7 +3,6 @@ import ResumeScore from '@/components/ResumeScore';
 import React from 'react'
 
 const AppliedJobsCard = ({ isLoading, data, error }: ProfileInterface) => {
-  console.log('Applied Jobs Data', data)
   return (
     <>
       <div className="row gx-5">

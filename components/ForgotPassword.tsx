@@ -9,6 +9,7 @@ import { useRouter } from "next/router";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 const LoginValidationSchema = Yup.object().shape({
   email: Yup.string().email("Invalid email").required("Email is required"),
 });
@@ -38,9 +39,9 @@ const ForgotPassword = () => {
                   try {
                     const response = await ForgetPasswordLinkAPI(values.email);
                     // On success
-                    if (response === "success") {
+                    if (response?.msg === "success") {
                       // Show a success notification
-                      toast.success("Link Send Successfully", {
+                      toast.success("Link sent. Please check your email.", {
                         autoClose: 1000,
                         className: "custom-toast", // Close the notification after 3 seconds
                       });
@@ -50,14 +51,14 @@ const ForgotPassword = () => {
                       setTimeout(() => {
                         router.push("/");
                       }, 1000);
-                    } else if (response === "error") {
-                      toast.error("Enter Correct Email", {
+                    } else {
+                      toast.error(response?.error || GENERIC_ERROR, {
                         autoClose: 5000,
                         className: "custom-toast", // Close the notification after 3 seconds
                       });
                     }
                   } catch (error) {
-                    console.error("Login error:", error);
+                    toast.error(GENERIC_ERROR, { className: "custom-toast" });
                   }
                 }}
               >

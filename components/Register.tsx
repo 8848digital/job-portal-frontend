@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Formik, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { Form as BootstrapForm, Button } from "react-bootstrap";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -32,31 +33,31 @@ const Register: React.FC = () => {
   const [errForFileSizeExceedingLength, setErrForFileSizeExceedingLength] =
     useState<boolean>(false);
   const [errorInUploadingFile, setErrorInUploadingFile] =
-    useState<boolean>(false);
+    useState<string>("");
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const newSelectedFile: any = e.target.files?.[0];
-    const fileSizeInBytes = newSelectedFile?.size;
+    if (!newSelectedFile) return;
+    const fileSizeInBytes = newSelectedFile.size;
     // 1048576 = since we are converting into mb i.e 1024*1024=1048576, if it would have been in kb then divide by 1024
     const fileSizeInMegabytes = fileSizeInBytes / 1048576;
-    console.log("size in direct mb", fileSizeInMegabytes);
     if (fileSizeInMegabytes > 1) {
       setErrForFileSizeExceedingLength(true);
+      setErrorInUploadingFile("");
     } else {
       setErrForFileSizeExceedingLength(false);
-      setErrorInUploadingFile(false);
+      setErrorInUploadingFile("");
       try {
         const response = await UploadFileApi({ file: newSelectedFile });
         // A refused file also answers 200, without a file_url.
-        if (response?.status === 200 && response?.data?.message?.file_url) {
-          setUploadResponse(response?.data?.message?.file_url);
+        if (response?.msg === "success" && response.file_url) {
+          setUploadResponse(response.file_url);
           setSelectedFile(newSelectedFile);
         } else {
-          setErrorInUploadingFile(true);
+          setErrorInUploadingFile(response?.error || GENERIC_ERROR);
         }
       } catch (error) {
-        console.error("Upload Error:", error);
-      } finally {
+        setErrorInUploadingFile(GENERIC_ERROR);
       }
     }
   };
@@ -99,21 +100,20 @@ const Register: React.FC = () => {
                       ...values,
                       resume: uploadResponse || values.resume,
                     });
-                    console.log("sign up api res", response);
-                    if (response.msg === "success") {
+                    if (response?.msg === "success") {
                       toast.success("Registration successful", {
                         autoClose: 3000,
                         className: "custom-toast",
                       });
                       router.push("/login");
-                    } else if (response.msg === "error") {
-                      toast.error(response.error, {
+                    } else {
+                      toast.error(response?.error || GENERIC_ERROR, {
                         autoClose: 5000,
                         className: "custom-toast",
                       });
                     }
                   } catch (error) {
-                    console.error("Registration Error:", error);
+                    toast.error(GENERIC_ERROR, { className: "custom-toast" });
                   }
                 }}
               >
@@ -289,9 +289,9 @@ const Register: React.FC = () => {
                             <p
                               className="text-danger"
                               style={{ fontSize: "14px" }}
+                              role="alert"
                             >
-                              There seems to be an issue with uploading the
-                              file. Please check and upload it again.
+                              {errorInUploadingFile}
                             </p>
                           )}
                         </div>

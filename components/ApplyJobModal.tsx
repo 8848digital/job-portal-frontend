@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { Button, Form, Modal, Spinner } from "react-bootstrap";
 import UploadFileApi from "@/services/api/auth_api/upload_file_api";
 import { CONSTANTS } from "@/services/config/app-config";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { isPhoneRefusal } from "@/validation/phoneValidation";
 import AddPhoneNotice from "@/components/AddPhoneNotice";
 
@@ -63,24 +64,9 @@ const ApplyJobModal = ({
     try {
       const uploadRes = await UploadFileApi({ file });
 
-      if (typeof uploadRes === "string") {
-        setMsgError(`Resume upload failed: ${uploadRes}`);
-        setUploading(false);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-        return;
-      }
-
-      const uploadMsg = uploadRes?.data?.message;
-      if (uploadMsg?.msg === "error" || uploadMsg?.error) {
-        setMsgError(uploadMsg?.error ?? "Resume upload failed.");
-        setUploading(false);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-        return;
-      }
-
-      const resumeUrl = uploadMsg?.file_url ?? "";
-      if (!resumeUrl) {
-        setMsgError("Resume upload failed to return a file URL.");
+      const resumeUrl = uploadRes?.file_url ?? "";
+      if (uploadRes?.msg !== "success" || !resumeUrl) {
+        setMsgError(uploadRes?.error || GENERIC_ERROR);
         setUploading(false);
         if (fileInputRef.current) fileInputRef.current.value = "";
         return;
@@ -89,8 +75,7 @@ const ApplyJobModal = ({
       setUploadedFileUrl(resumeUrl);
       setUploadedFileName(file.name);
     } catch (err: any) {
-      console.error(err);
-      setMsgError("An unexpected error occurred during upload. Please try again.");
+      setMsgError(GENERIC_ERROR);
     } finally {
       setUploading(false);
     }
@@ -112,25 +97,9 @@ const ApplyJobModal = ({
         1
       );
 
-      console.log("applyRes response in modal:", applyRes);
-
-      // Check response status and data/message error
-      if (
-        !applyRes ||
-        applyRes === "Request timed out" ||
-        applyRes === "Bad Request" ||
-        applyRes === "Invalid URL"
-      ) {
-        setMsgError(typeof applyRes === "string" ? applyRes : "Failed to apply for job.");
-        setApplying(false);
-        return;
-      }
-
-      const applyData = applyRes?.data || applyRes;
-      const applyMsg = applyData?.message;
-
-      if (applyMsg?.msg === "error" || applyMsg?.error) {
-        setMsgError(applyMsg?.error ?? "Failed to apply for job.");
+      const applyMsg = applyRes?.data?.message;
+      if (applyMsg?.msg !== "success") {
+        setMsgError(applyMsg?.error || GENERIC_ERROR);
         setApplying(false);
         return;
       }
@@ -147,8 +116,7 @@ const ApplyJobModal = ({
       }, 2000);
 
     } catch (err: any) {
-      console.error(err);
-      setMsgError("An unexpected error occurred. Please try again.");
+      setMsgError(GENERIC_ERROR);
     } finally {
       setApplying(false);
     }
