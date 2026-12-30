@@ -33,7 +33,7 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
 | `PORTAL_PROXY_HOPS` | Server only: number of proxies in front of this server, to read the visitor's network address | `1` |
 | `NEXT_PUBLIC_API_VERSION` | Default `?version=` sent to the SDK API | `v2` |
 | `NEXT_PUBLIC_PRIVACY_URL` | Privacy page linked from the apply consent box; the link is hidden when empty | *(empty)* |
-| `NEXT_PUBLIC_SITE_URL` | Public URL of this frontend (used for the reset-password email link) | *(the address the page was opened with)* |
+| `NEXT_PUBLIC_SITE_URL` | Public URL of this frontend (reset-password email link, canonical addresses, `/sitemap.xml`) | *(email link: the address the page was opened with; no canonical address and no sitemap)* |
 
 `.env` is git-ignored; only `.env.example` is committed. Anything with the
 `NEXT_PUBLIC_` prefix ships to the browser, so never put secrets there.
@@ -44,6 +44,7 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
 - `components/` — page sections and feature masters (jobs listing, job details, profile, auth forms).
 - `cards/` — reusable card components (job cards, profile info card, etc.).
 - `hooks/` — data hooks wrapping the API services.
+- `server/` — code that runs on this site's server only: calls to the portal and the fields taken from its answers.
 - `services/api/` — axios calls grouped by feature (`auth_api`, `jobs-list`, `job-detail`, `profile_api`, `home-page`).
 - `services/config/app-config.ts` — `CONSTANTS`, the single place env values are read.
 - `services/config/api-config.ts` — shared axios headers / timeout.
@@ -57,6 +58,10 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
 - Resume upload goes through the same SDK URL (entity `resume_upload`, method `upload`, multipart field `file`)
   and sends no key. Never put an API key or secret in this code: it ships to every browser.
 - A new portal call must also be listed in `server/portal-calls.ts`, with its verb and fields, or `/api/portal` refuses it.
+- `/jobs`, `/job-details/[jobID]` and `/sitemap.xml` are built on the server with the published openings
+  (`server/portal-jobs.ts`). A field reaches these pages only when it is picked in `server/job-fields.ts`; the
+  portal's HTML never does, only its text. When the portal does not answer, the page is sent without openings and
+  the browser loads them. Structured data for jobs: `components/job-details/job-posting.tsx`.
 - Files uploaded to Frappe return relative paths — build their address with `fileUrl()` of `app-config.ts`.
 - Read env only via `CONSTANTS`; when adding a new variable, use literal
   `process.env.NEXT_PUBLIC_X` access in `app-config.ts`, and add it to `.env.example` and the table above.
