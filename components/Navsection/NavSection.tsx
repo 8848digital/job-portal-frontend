@@ -10,7 +10,6 @@ import {
 } from "@/store/slices/auth_slice/login_slice";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import partnerImg from "../../public/image/frappe-partner.png";
 import iso1 from "../../public/image/iso1.png";
 import iso2 from "../../public/image/iso2.png";
 import Navbar from "../Navbar/Navbar";
@@ -201,12 +200,6 @@ const NavSection = () => {
                 </h1>
                 <div className="">
                   <div>
-                    <img
-                      src={partnerImg.src}
-                      width="155px"
-                      alt=""
-                      style={{ marginRight: "20px" }}
-                    />
                     <img
                       src={iso1.src}
                       width="100px"
