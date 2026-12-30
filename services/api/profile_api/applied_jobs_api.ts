@@ -1,8 +1,8 @@
 import { CONSTANTS } from "@/services/config/app-config";
 import axios from "axios";
+import { failureText, readList } from "@/services/api/portal-message";
 
 const GetAppliedJobAPI = async (token: any) => {
-  let response: any;
   const version = CONSTANTS.VERSION;
   const method = "get_applied_jobs";
   const entity = "job_applicant";
@@ -16,19 +16,17 @@ const GetAppliedJobAPI = async (token: any) => {
     },
     timeout: 5000,
   };
-  await axios
+  // Throws an Error with a text to show.
+  const body = await axios
     .get(
       `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}`,
       config
     )
-    .then((res) => {
-      response = res.data.message.data;
-      console.log(response, "applied job response in api");
-    })
+    .then((res) => res.data)
     .catch((err) => {
-      console.log(err, "response in api");
+      throw new Error(failureText(err));
     });
-  return response;
+  return readList(body);
 };
 
 export default GetAppliedJobAPI;

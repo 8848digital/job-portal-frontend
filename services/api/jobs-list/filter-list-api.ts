@@ -1,5 +1,6 @@
 import axios from "axios";
 import { CONSTANTS } from "../../config/app-config";
+import { failureText, readList } from "@/services/api/portal-message";
 
 const GetFiltersListAPI = (): Promise<any> =>
   axios
@@ -9,6 +10,10 @@ const GetFiltersListAPI = (): Promise<any> =>
         timeout: 5000, // Timeout after 5 seconds
       }
     )
-    .then((response) => response.data);
+    .then((response) => response.data)
+    .catch((err) => {
+      throw new Error(failureText(err));
+    })
+    .then((body) => ({ message: { data: readList(body) } }));
 
 export default GetFiltersListAPI;

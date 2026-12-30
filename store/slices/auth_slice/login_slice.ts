@@ -46,11 +46,13 @@ const accessTokenSlice = createSlice({
         state.user = "";
       })
       .addCase(fetchAccessToken.fulfilled, (state?:any, action?:any) => {
-      
-          state.token = action?.payload?.data?.access_token;
-          localStorage.setItem("LoggedIn", "true");
-          state.user = "LoggedIn";
+        const token = action?.payload?.data?.access_token;
         state.isLoading = false;
+        // Without a token the visitor is not signed in.
+        if (!token) return;
+        state.token = token;
+        localStorage.setItem("LoggedIn", "true");
+        state.user = "LoggedIn";
       })
       .addCase(fetchAccessToken.rejected, (state:any , action?:any) => {
         state.isLoading = true;

@@ -1,5 +1,6 @@
 import { CONSTANTS } from "@/services/config/app-config";
 import axios from "axios";
+import { failedAnswer, readAnswer } from "@/services/api/portal-message";
 
 const UpdateProfileAPI = async (token: any, data: any) => {
   let response: any;
@@ -35,12 +36,10 @@ const UpdateProfileAPI = async (token: any, data: any) => {
       config
     )
     .then((res) => {
-      response = res.data;
-      console.log(response, "update profile response");
+      response = readAnswer(res.data);
     })
     .catch((err) => {
-      console.log(err, "update profile error");
-      response = err;
+      response = failedAnswer(err);
     });
 
   return response;

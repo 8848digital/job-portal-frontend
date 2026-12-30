@@ -1,5 +1,6 @@
 import { CONSTANTS } from "@/services/config/app-config"
 import axios from "axios";
+import { failedAnswer, readAnswer } from "@/services/api/portal-message";
 
 
 const ResetPasswordAPI = async (email?: any, new_password?: any, token?: any) => {
@@ -27,9 +28,10 @@ const ResetPasswordAPI = async (email?: any, new_password?: any, token?: any) =>
             }),
             config)
         .then((res) => {
-            response = res?.data?.message?.msg;
+            response = readAnswer(res.data);
         })
         .catch((err) => {
+            response = failedAnswer(err);
         });
     return response;
 }

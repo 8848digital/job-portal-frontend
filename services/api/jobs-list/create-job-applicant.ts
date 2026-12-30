@@ -1,4 +1,5 @@
 import axios from "axios";
+import { failedAnswer, readAnswer } from "@/services/api/portal-message";
 import { API_CONFIG, TIMEOUT } from "@/services/config/api-config";
 import { CONSTANTS } from "@/services/config/app-config";
 import { UTM_NAMES, UTM_VALID, VisitSource } from "@/hooks/visit-source";
@@ -55,18 +56,10 @@ const CreateJobApplicantAPI = async (
     config
   )
     .then((res) => {
-      response = res;
+      response = { status: res.status, data: { message: readAnswer(res.data) } };
     })
     .catch((err) => {
-      if (err.code === "ECONNABORTED") {
-        response = "Request timed out";
-      } else if (err.code === "ERR_BAD_REQUEST") {
-        response = "Bad Request";
-      } else if (err.code === "ERR_INVALID_URL") {
-        response = "Invalid URL";
-      } else {
-        response = err;
-      }
+      response = { status: 0, data: { message: failedAnswer(err) } };
     });
   return response;
 };
