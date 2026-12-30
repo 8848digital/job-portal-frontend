@@ -1,6 +1,7 @@
 import React from "react";
 import { CandidateApplication } from "@/interfaces/candidate-interface";
 import ApplicationStatusView from "@/components/candidate/ApplicationStatusView";
+import InterviewCard from "@/components/candidate/InterviewCard";
 
 interface ApplicationProgressProps {
   application: CandidateApplication;
@@ -9,10 +10,18 @@ interface ApplicationProgressProps {
 }
 
 /** Everything the portal tells the candidate about one application. */
-const ApplicationProgress = ({ application }: ApplicationProgressProps) => {
+const ApplicationProgress = ({ application, onChanged }: ApplicationProgressProps) => {
   return (
     <div>
       <ApplicationStatusView status={application.status} />
+      {application.interviews.map((interview) => (
+        <InterviewCard
+          key={interview.offer}
+          application={application.application}
+          interview={interview}
+          onChanged={onChanged}
+        />
+      ))}
     </div>
   );
 };
