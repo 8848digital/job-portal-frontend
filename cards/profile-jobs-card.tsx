@@ -108,7 +108,7 @@ const ProfileJobsCard = ({
           <div className="bg-white px-8 pt-9 pb-7 rounded-4 mb-9 feature-cardOne-adjustments">
             <h2 className="mt-n4 mb-3">
               <Link
-                href={jobPath(application.job_title)}
+                href={application.job_title ? jobPath(application.job_title) : "/jobs"}
                 className="font-size-7 text-black-2 font-weight-bold mb-4"
               >
                 {title}

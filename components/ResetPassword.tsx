@@ -73,7 +73,7 @@ const ResetPassword: React.FC = () => {
                         autoClose: 3000,
                         className: "custom-toast",
                       });
-                      router.push("/login");
+                      router.push("/login?next=profile");
                     } else {
                       toast.error(response?.error || GENERIC_ERROR, {
                         autoClose: 5000,

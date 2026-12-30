@@ -26,7 +26,8 @@ export const openingNames = (job: unknown): JobNames => names(field(job, "job_ti
 /** The names of an applied or saved job, or of an application. */
 export const applicationNames = (row: unknown): JobNames => {
   const { title, role } = names(field(row, "opening_title"), field(row, "designation"));
-  return { title: title || field(row, "job_title"), role };
+  // An application HR added can be for an opening that is not on this site.
+  return { title: title || field(row, "job_title") || "Your application", role };
 };
 
 /** Both names in one line, for the title of a page. */
