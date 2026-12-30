@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Formik, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { Form as BootstrapForm, Button } from "react-bootstrap";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -75,7 +76,7 @@ const ChangePassword: React.FC = () => {
                       values.new_password,
                       login?.token
                     );
-                    if (response === "success") {
+                    if (response?.msg === "success") {
                       toast.success("password Change successful", {
                         autoClose: 3000,
                         className: "custom-toast",
@@ -84,14 +85,14 @@ const ChangePassword: React.FC = () => {
                       dispatch(ClearToken());
                       localStorage.removeItem("LoggedIn");
                       router.push("/");
-                    } else if (response === "error") {
-                      toast.error("Wrong password", {
+                    } else {
+                      toast.error(response?.error || GENERIC_ERROR, {
                         autoClose: 5000,
                         className: "custom-toast",
                       });
                     }
                   } catch (error) {
-                    console.error("password Change Error:", error);
+                    toast.error(GENERIC_ERROR, { className: "custom-toast" });
                   }
                 }}
               >

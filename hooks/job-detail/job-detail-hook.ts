@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import useProfileQuery from "../profile_hooks";
 import { forgetReferral, referralFor, rememberReferral } from "./referral";
 import { visitSource } from "../visit-source";
@@ -16,9 +17,11 @@ const useJobDetail = () => {
   const [detailData, setDetailData] = useState<any>({});
   const tokenFromStore = useSelector(get_access_token);
 
-  const { isLoading, data, error } = useQuery({
+  const { isLoading, data, error, refetch } = useQuery({
     queryKey: ["job-detail", query.jobID],
     queryFn: () => GETJobDetailAPI(query.jobID),
+    enabled: Boolean(query.jobID),
+    retry: 1,
   });
 
   // A referral link's code (`?ref=`) is kept for this opening until the candidate applies.
@@ -69,13 +72,13 @@ const useJobDetail = () => {
             forgetReferral(name);
             forgetReferral(query.jobID);
           }
-          toast.success(`Your Application has been Received!`, {
+          toast.success(status === "Apply" ? "Your application has been received!" : "Job saved.", {
             autoClose: 3000,
             className: "custom-toast", // Close the notification after 3 seconds
           });
         } else {
           if (status !== "Apply") {
-            toast.error(`Sorry, Can't Accept your Application now!`, {
+            toast.error(callAPIForCreatingJobApplicant?.data?.message?.error || GENERIC_ERROR, {
               autoClose: 5000,
               className: "custom-toast", // Close the notification after 5 seconds
             });
@@ -83,7 +86,7 @@ const useJobDetail = () => {
         }
       } else {
         if (status !== "Apply") {
-          toast.error(`Something went wrong. Please check back in sometime.`, {
+          toast.error(callAPIForCreatingJobApplicant?.data?.message?.error || GENERIC_ERROR, {
             autoClose: 5000,
             className: "custom-toast", // Close the notification after 5 seconds
           });
@@ -102,6 +105,7 @@ const useJobDetail = () => {
     isLoading,
     data,
     error,
+    refetch,
     detailData,
     appliedJobsQuery,
     savedJobsQuery,

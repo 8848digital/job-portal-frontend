@@ -126,6 +126,8 @@ const FeaturedJobsGridCard = ({
                           autoClose: 8000,
                           className: "custom-toast",
                         });
+                      } else if (refusal) {
+                        toast.error(refusal, { autoClose: 5000, className: "custom-toast" });
                       }
                     }}
                   >

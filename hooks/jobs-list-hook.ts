@@ -2,6 +2,7 @@ import CreateJobApplicantAPI from "@/services/api/jobs-list/create-job-applicant
 import GetFiltersListAPI from "@/services/api/jobs-list/filter-list-api";
 import GetJobsListAPI from "@/services/api/jobs-list/jobs-list-api";
 import { toast } from "react-toastify";
+import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { get_access_token } from "@/store/slices/auth_slice/login_slice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
@@ -22,7 +23,7 @@ const useJobsList = () => {
   const [jobsListQuery, setJobsListQuery] = useState({
     isLoading: true,
     data: [],
-    error: false,
+    error: "",
   });
   const [selectedFilters, setSelectedFilters] = useState<any>([]);
   // const JobsListQuery: any = useQuery({
@@ -85,7 +86,6 @@ const useJobsList = () => {
       return updatedFilters;
     });
 
-    console.log("duplicateFilters", duplicateFilters);
     // Construct the filterString
     const filterString = encodeURIComponent(
       JSON.stringify(
@@ -95,7 +95,6 @@ const useJobsList = () => {
         }))
       )
     );
-    console.log("duplicateFilters", filterString);
 
     // Construct the new URL
     let url = router.asPath.split("?")[0]; // Get the URL without existing query params
@@ -113,39 +112,24 @@ const useJobsList = () => {
     setJobsListQuery({
       isLoading: true,
       data: [],
-      error: false,
+      error: "",
     });
     let url_query: any = [];
-    if (Object.keys(router?.query)?.length > 0) {
-      const storeURLQuery: any = JSON.parse(`${router?.query?.filter}`);
-      // console.log("storeURLQuery", storeURLQuery);
-      storeURLQuery.forEach((item: any) => {
-        url_query.push(...item.value);
-        // url_query["custom_job_category"] = ["in", item.value];
-      });
-    }
-    const jobsListingDataFromAPI: any = await GetJobsListAPI(url_query);
-
-    if (jobsListingDataFromAPI?.status === 200) {
-      if (jobsListingDataFromAPI?.data?.message?.data?.length > 0) {
-        setJobsListQuery({
-          isLoading: false,
-          data: jobsListingDataFromAPI?.data?.message?.data,
-          error: false,
+    if (router?.query?.filter) {
+      try {
+        JSON.parse(`${router.query.filter}`).forEach((item: any) => {
+          url_query.push(...item.value);
         });
-      } else {
-        setJobsListQuery({
-          isLoading: false,
-          data: [],
-          error: false,
-        });
+      } catch {
+        // An address with a filter that cannot be read lists every job.
+        url_query = [];
       }
-    } else {
-      setJobsListQuery({
-        isLoading: false,
-        data: [],
-        error: true,
-      });
+    }
+    try {
+      const data: any = await GetJobsListAPI(url_query);
+      setJobsListQuery({ isLoading: false, data, error: "" });
+    } catch (error: any) {
+      setJobsListQuery({ isLoading: false, data: [], error: error?.message || GENERIC_ERROR });
     }
   };
 
@@ -181,24 +165,21 @@ const useJobsList = () => {
       if (callAPIForCreatingJobApplicant?.status === 200) {
         if (callAPIForCreatingJobApplicant?.data?.message?.msg === "success") {
           if (status === "Apply") forgetReferral(name);
-          toast.success(`Your Application has been Received!`, {
+          toast.success(status === "Apply" ? "Your application has been received!" : "Job saved.", {
             autoClose: 3000,
             className: "custom-toast", // Close the notification after 3 seconds
           });
         } else {
           if (status !== "Apply") {
-            toast.error(
-              `${callAPIForCreatingJobApplicant?.data?.message?.data || callAPIForCreatingJobApplicant?.data?.message?.error || "Error"}`,
-              {
-                autoClose: 5000,
-                className: "custom-toast", // Close the notification after 5 seconds
-              }
-            );
+            toast.error(callAPIForCreatingJobApplicant?.data?.message?.error || GENERIC_ERROR, {
+              autoClose: 5000,
+              className: "custom-toast", // Close the notification after 5 seconds
+            });
           }
         }
       } else {
         if (status !== "Apply") {
-          toast.error(`Something went wrong. Please check back in sometime.`, {
+          toast.error(callAPIForCreatingJobApplicant?.data?.message?.error || GENERIC_ERROR, {
             autoClose: 5000,
             className: "custom-toast", // Close the notification after 5 seconds
           });
@@ -219,6 +200,7 @@ const useJobsList = () => {
 
   return {
     jobsListQuery,
+    retryJobsList: getJobsListingDataFunction,
     FilterQuery,
     selectedFilters,
     handleApplyFilters,
