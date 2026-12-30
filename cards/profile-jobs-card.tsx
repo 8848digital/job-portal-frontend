@@ -102,12 +102,12 @@ const ProfileJobsCard = ({
                   </a>
                 </li>
               </ul>
-              <p className="mb-7 font-size-4 text-gray">
-                <p className="mb-7 font-size-4 text-gray">{`${job?.job_summary?.slice(
-                  0,
-                  100
-                )}...`}</p>
-              </p>
+              {/* The summary is shown only when the job has one. */}
+              {typeof job?.job_summary === "string" && job.job_summary.trim() !== "" && (
+                <p className="mb-7 font-size-4 text-gray">
+                  {job.job_summary.length > 100 ? `${job.job_summary.slice(0, 100)}...` : job.job_summary}
+                </p>
+              )}
               {/* <div className="card-btn-group">
                 <a
                   className="btn btn-green text-uppercase btn-medium rounded-3"

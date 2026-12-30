@@ -2,6 +2,8 @@ import React, { useRef, useState } from "react";
 import { Button, Form, Modal, Spinner } from "react-bootstrap";
 import UploadFileApi from "@/services/api/auth_api/upload_file_api";
 import { CONSTANTS } from "@/services/config/app-config";
+import { isPhoneRefusal } from "@/validation/phoneValidation";
+import AddPhoneNotice from "@/components/AddPhoneNotice";
 
 interface ApplyJobModalProps {
   show: boolean;
@@ -316,7 +318,13 @@ const ApplyJobModal = ({
         {msgError && (
           <div className="alert alert-danger font-size-4 py-4 mt-6 mb-0 d-flex align-items-center">
             <i className="fas fa-exclamation-circle mr-3" style={{ fontSize: "1.2rem" }}></i>
-            <div>{msgError}</div>
+            <div>
+              {isPhoneRefusal(msgError) ? (
+                <AddPhoneNotice message={msgError} />
+              ) : (
+                msgError
+              )}
+            </div>
           </div>
         )}
       </Modal.Body>

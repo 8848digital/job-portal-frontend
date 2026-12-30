@@ -7,6 +7,11 @@ import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Form, Modal, Spinner } from "react-bootstrap";
 import { useSelector } from "react-redux";
+import {
+  PHONE_INVALID,
+  PHONE_REQUIRED,
+  isValidPhone,
+} from "@/validation/phoneValidation";
 
 const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface) => {
   console.log("profile@@ data", data);
@@ -64,6 +69,15 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
   const handleSave = async () => {
     if (!name.trim()) {
       setSaveError("Name is required.");
+      return;
+    }
+    // A phone number is needed to apply for a job.
+    if (!phone.trim()) {
+      setSaveError(PHONE_REQUIRED);
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      setSaveError(PHONE_INVALID);
       return;
     }
     setSaving(true);
@@ -256,10 +270,12 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
             {/* Phone */}
             <Form.Group className="mb-6">
               <Form.Label className="font-size-4 font-weight-semibold text-black-2">
-                Phone Number
+                Phone Number <span className="text-danger">*</span>
               </Form.Label>
               <Form.Control
                 type="tel"
+                required
+                autoComplete="tel"
                 placeholder="Enter your phone number"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}

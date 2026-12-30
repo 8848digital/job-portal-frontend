@@ -27,7 +27,7 @@ const ApplicationStatusView = ({ status }: { status: ApplicationStatus }) => {
       </p>
       {status.next_step && (
         <p className="font-size-3 text-black-2 mt-3 mb-0">
-          <span className="font-weight-semibold">Next step: </span>
+          <span className="font-weight-semibold">Next step:</span>{" "}
           {status.next_step}
         </p>
       )}

@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import RegisterPost from "@/services/api/auth_api/register_api";
 import { useRouter } from "next/router";
 import UploadFileApi from "@/services/api/auth_api/upload_file_api";
+import { PHONE_INVALID, isValidPhone } from "@/validation/phoneValidation";
 import { IconButton, InputAdornment, TextField } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
@@ -16,7 +17,9 @@ const SignupValidationSchema = Yup.object().shape({
   email: Yup.string().email("Invalid email").required("Email is required"),
   password: Yup.string().required("Password is required"),
   name: Yup.string().required("Name is required"),
-  phone_number: Yup.string().required("Mobile Number is required"),
+  phone_number: Yup.string()
+    .required("Mobile Number is required")
+    .test("phone-format", PHONE_INVALID, (value) => isValidPhone(value)),
   city: Yup.string().required("City is required"),
   resume: Yup.mixed().required("Resume attachment is required"),
 });
@@ -198,9 +201,11 @@ const Register: React.FC = () => {
                             Phone Number
                           </label>
                           <TextField
-                            type="text"
+                            type="tel"
                             className="w-100"
                             name="phone_number"
+                            required
+                            autoComplete="tel"
                             value={values.phone_number}
                             onChange={(e) =>
                               setFieldValue("phone_number", e.target.value)
