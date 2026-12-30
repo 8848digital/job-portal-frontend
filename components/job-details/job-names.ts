@@ -30,6 +30,19 @@ export const applicationNames = (row: unknown): JobNames => {
   return { title: title || field(row, "job_title") || "Your application", role };
 };
 
+export const GONE = "This job is no longer available";
+
+/**
+ * The id of the opening an application can link to; empty when there is no opening to open:
+ * HR added the application without one, or the opening was deleted. The portal then sends an
+ * empty `opening_title`. An older portal does not send the title at all, and the link stays.
+ */
+export const linkedOpening = (row: unknown): string => (openingGone(row) ? "" : field(row, "job_title"));
+
+/** Tells whether an application is for an opening that does not exist any more. */
+export const openingGone = (row: unknown): boolean =>
+  field(row, "job_title") !== "" && (row as Record<string, unknown>).opening_title === "";
+
 /** Both names in one line, for the title of a page. */
 export const nameLine = ({ title, role }: JobNames): string => (role ? `${title} (${role})` : title);
 
