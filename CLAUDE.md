@@ -29,9 +29,11 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | Frappe backend base URL (no trailing slash) | `https://careersportal.8848digital.com` |
 | `NEXT_PUBLIC_API_MANDATE_PARAMS` | SDK API method path appended to the base URL | `/api/method/job_portal.sdk.api` |
+| `PORTAL_URL` | Server only: address of the portal. When set at build and run time, browsers call `/api/portal` of this site and the two values above are neither used nor shipped | *(empty: browsers call the portal directly)* |
+| `PORTAL_PROXY_HOPS` | Server only: number of proxies in front of this server, to read the visitor's network address | `1` |
 | `NEXT_PUBLIC_API_VERSION` | Default `?version=` sent to the SDK API | `v2` |
 | `NEXT_PUBLIC_PRIVACY_URL` | Privacy page linked from the apply consent box; the link is hidden when empty | *(empty)* |
-| `NEXT_PUBLIC_SITE_URL` | Public URL of this frontend (used for the reset-password email link) | `https://careers.8848digital.com` |
+| `NEXT_PUBLIC_SITE_URL` | Public URL of this frontend (used for the reset-password email link) | *(the address the page was opened with)* |
 
 `.env` is git-ignored; only `.env.example` is committed. Anything with the
 `NEXT_PUBLIC_` prefix ships to the browser, so never put secrets there.
@@ -54,7 +56,8 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
   Frappe built-ins (`/api/method/logout`) use `CONSTANTS.API_BASE_URL` directly.
 - Resume upload goes through the same SDK URL (entity `resume_upload`, method `upload`, multipart field `file`)
   and sends no key. Never put an API key or secret in this code: it ships to every browser.
-- Files uploaded to Frappe return relative paths — prefix them with `CONSTANTS.API_BASE_URL`.
+- A new portal call must also be listed in `server/portal-calls.ts`, with its verb and fields, or `/api/portal` refuses it.
+- Files uploaded to Frappe return relative paths — build their address with `fileUrl()` of `app-config.ts`.
 - Read env only via `CONSTANTS`; when adding a new variable, use literal
   `process.env.NEXT_PUBLIC_X` access in `app-config.ts`, and add it to `.env.example` and the table above.
 - Import alias `@/*` maps to the repo root.
