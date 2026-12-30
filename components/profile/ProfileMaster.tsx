@@ -4,6 +4,7 @@ import "react-tabs/style/react-tabs.css";
 import useProfileQuery from "@/hooks/profile_hooks";
 import { applied_jobs_data } from "../../datasets/applied-jobs";
 import Link from "next/link";
+import ErrorNotice from "@/components/ErrorNotice";
 import ProfileInfoCard from "@/cards/profile-info-card";
 import AppliedJobsCard from "@/cards/applied-jobs-card";
 import SavedJobsCard from "@/cards/profile-jobs-card";
@@ -38,7 +39,7 @@ const ProfileMaster = () => {
                       <span className="sr-only">Loading...</span>
                     </div>
                   ) : profileQuery.error ? (
-                    <div>Error</div>
+                    <ErrorNotice message={profileQuery.error} />
                   ) : (
 
                     <ProfileInfoCard isLoading={profileQuery.isLoading} data={profileQuery.data} error={profileQuery.error} />
@@ -57,7 +58,7 @@ const ProfileMaster = () => {
                     <span className="sr-only">Loading...</span>
                   </div>
                 ) : profileQuery.error ? (
-                  <div>Error</div>
+                  <ErrorNotice message={profileQuery.error} />
                 ) : (
 
                   <AppliedJobsCard isLoading={appliedJobsQuery.isLoading} data={appliedJobsQuery.data} error={appliedJobsQuery.error} />
@@ -72,7 +73,7 @@ const ProfileMaster = () => {
                     <span className="sr-only">Loading...</span>
                   </div>
                 ) : profileQuery.error ? (
-                  <div>Error</div>
+                  <ErrorNotice message={profileQuery.error} />
                 ) : (
                   <SavedJobsCard isLoading={savedJobsQuery.isLoading} data={savedJobsQuery.data} error={savedJobsQuery.error} />
                 )}

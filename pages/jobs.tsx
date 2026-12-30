@@ -8,6 +8,7 @@ import { useState } from "react";
 const JobsListing = () => {
   const {
     jobsListQuery,
+    retryJobsList,
     FilterQuery,
     selectedFilters,
     handleApplyFilters,
@@ -27,6 +28,8 @@ const JobsListing = () => {
         jobListIsLoading={jobsListQuery.isLoading}
         jobListData={jobsListQuery.data}
         jobListError={jobsListQuery.error}
+        onRetryJobs={retryJobsList}
+        onRetryFilters={FilterQuery.refetch}
         filterLoading={FilterQuery.isLoading}
         filterData={FilterQuery.data}
         filterError={FilterQuery.error}

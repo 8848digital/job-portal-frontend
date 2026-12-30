@@ -12,9 +12,13 @@ interface ApplicationProgressProps {
 
 /** Everything the portal tells the candidate about one application. */
 const ApplicationProgress = ({ application, onChanged }: ApplicationProgressProps) => {
+  // An open or booked interview, or an open offer, is the next step itself.
+  const cardSaysIt =
+    application.interviews.some((interview) => interview.state !== "closed") ||
+    application.offer?.state === "open";
   return (
     <div>
-      <ApplicationStatusView status={application.status} />
+      <ApplicationStatusView status={application.status} hideNextStep={cardSaysIt} />
       {application.interviews.map((interview) => (
         <InterviewCard
           key={interview.offer}

@@ -1,14 +1,17 @@
+import ErrorNotice from "@/components/ErrorNotice";
 import { filtersData } from "../../datasets/filter-data";
 
 const FilterSection = ({
   isLoading,
   data,
   error,
+  onRetry,
   selectedFilters,
   handleApplyFilters,
 }: any) => {
   return (
     <div>
+      {error && !data && <ErrorNotice message="The filters could not be loaded." onRetry={onRetry} />}
       {data?.message?.data?.map((filter: any) => {
         return (
           <div className="widgets mb-11">
