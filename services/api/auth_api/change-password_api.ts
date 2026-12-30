@@ -19,7 +19,13 @@ const ChangePasswordAPI = async (old_password?: any, new_password?: any, token?:
     };
     await axios
         .post(
-            `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}&old_password=${old_password}&new_password=${new_password}`, undefined, config)
+            `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}`,
+            // Both passwords travel in the form body, not in the address of the call.
+            new URLSearchParams({
+                old_password: String(old_password ?? ""),
+                new_password: String(new_password ?? ""),
+            }),
+            config)
         .then((res) => {
             response = res?.data?.message?.msg;
             console.log(response, "pass change response in api");

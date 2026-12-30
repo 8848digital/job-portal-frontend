@@ -10,7 +10,6 @@ const CreateJobApplicantAPI = async (
   resume?: string,
   consent?: number
 ) => {
-  console.log("applicant creation", token, designation, name, status, resume);
 
   let response: any;
   let params: any;
@@ -41,7 +40,6 @@ const CreateJobApplicantAPI = async (
     config
   )
     .then((res) => {
-      console.log("applicant creation api successfull", res);
       response = res;
     })
     .catch((err) => {

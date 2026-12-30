@@ -4,8 +4,6 @@ import { CONSTANTS } from "@/services/config/app-config";
 
 const getAccessTokenApi = async (usr: any, pwd: any) => {
   let response: any;
-  console.log(usr,pwd)
-  console.log("token in api", usr, pwd);
   const config = {
     headers: {
       Accept: "application/json",
@@ -14,8 +12,10 @@ const getAccessTokenApi = async (usr: any, pwd: any) => {
   };
   await axios
     .post(
-      `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}?version=v1&method=get_access_token&entity=access_token&usr=${usr}&pwd=${pwd}`,
-      undefined,
+      `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}?version=v1&method=get_access_token&entity=access_token`,
+      // The address and password travel in the form body, not in the address of
+      // the call, so they stay out of server logs and browser history.
+      new URLSearchParams({ usr: String(usr ?? ""), pwd: String(pwd ?? "") }),
       {
         ...config,
         timeout: 5000,
@@ -23,7 +23,6 @@ const getAccessTokenApi = async (usr: any, pwd: any) => {
     )
     .then((res) => {
       response = res.data.message;
-      console.log("login api res", response);
     })
     .catch((err) => {
       if (err.code === "ECONNABORTED") {

@@ -10,7 +10,6 @@ export const fetchAccessToken = createAsyncThunk(
   async ({ usr, pwd }:any) => {
     console.log('Fetching access token...');
     const response = await getAccessTokenApi(usr , pwd);
-    console.log('Access token response:', response);
     return response;
   }
 );
@@ -52,7 +51,6 @@ const accessTokenSlice = createSlice({
           state.token = action?.payload?.data?.access_token;
           localStorage.setItem("LoggedIn", "true");
           state.user = "LoggedIn";
-          console.log("token in slice",state.token)
           console.log("token in user",state.user)
         state.isLoading = false;
       })
