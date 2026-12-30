@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import useProfileQuery from "./profile_hooks";
 import { forgetReferral, referralFor } from "./job-detail/referral";
+import { visitSource } from "./visit-source";
 
 const useJobsList = () => {
   // console.log("query client check");
@@ -169,7 +170,8 @@ const useJobsList = () => {
         status,
         resume,
         consent,
-        referral
+        referral,
+        status === "Apply" ? visitSource() : undefined
       );
       // console.log(
       //   "applicant creation api successfull in hook",

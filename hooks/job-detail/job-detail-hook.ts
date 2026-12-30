@@ -8,6 +8,7 @@ import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import useProfileQuery from "../profile_hooks";
 import { forgetReferral, referralFor, rememberReferral } from "./referral";
+import { visitSource } from "../visit-source";
 
 const useJobDetail = () => {
   const router = useRouter();
@@ -54,7 +55,8 @@ const useJobDetail = () => {
         status,
         resume,
         consent,
-        referral
+        referral,
+        status === "Apply" ? visitSource() : undefined
       );
       // console.log(
       //   "applicant creation api successfull in hook",
