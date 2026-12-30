@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { toast } from "react-toastify";
+import { isPhoneRefusal } from "@/validation/phoneValidation";
+import AddPhoneNotice from "@/components/AddPhoneNotice";
 import { jobsData } from "../datasets/jobs-data";
 // import { company } from "../public/image/l1/png/feature-brand-1.png";
 
@@ -110,13 +113,21 @@ const FeaturedJobsGridCard = ({
                 ) : (
                   <a
                     className={`btn btn-green text-uppercase btn-medium rounded-3  `}
-                    onClick={() =>
-                      createJobApplicantFunction(
+                    onClick={async () => {
+                      const result = await createJobApplicantFunction(
                         job.designation,
                         job.name,
                         "Apply"
-                      )
-                    }
+                      );
+                      // The portal needs a phone number on the profile to apply.
+                      const refusal = result?.data?.message?.error;
+                      if (isPhoneRefusal(refusal)) {
+                        toast.error(<AddPhoneNotice message={refusal} />, {
+                          autoClose: 8000,
+                          className: "custom-toast",
+                        });
+                      }
+                    }}
                   >
                     Apply Now
                   </a>
