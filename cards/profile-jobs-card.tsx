@@ -32,7 +32,7 @@ const ProfileJobsCard = ({
       {data?.map((job: any, index: any) => {
         // What the portal tells about this application; without it the card is as before.
         const application = findApplication(applications, job);
-        const rowStatus = application ? null : readStatus(job?.status);
+        const rowStatus = application ? null : readStatus(job?.public_status);
         return (
           <div className="col-12 col-lg-6" key={job.id}>
             <div className="bg-white px-8 pt-9 pb-7 rounded-4 mb-9 feature-cardOne-adjustments" style={{ position: "relative" }}>
