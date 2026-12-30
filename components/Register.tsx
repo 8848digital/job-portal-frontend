@@ -89,7 +89,6 @@ const Register: React.FC = () => {
                 }}
                 validationSchema={SignupValidationSchema}
                 onSubmit={async (values) => {
-                  console.log(values);
                   try {
                     // The stored address is the one the upload answered, not a path built
                     // from the name of the file on the visitor's computer.

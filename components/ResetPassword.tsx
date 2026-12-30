@@ -31,7 +31,6 @@ const ResetPassword: React.FC = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const login = useSelector(get_access_token);
-  console.log(login);
   const togglePasswordVisibility = (field: string) => {
     switch (field) {
       case "new_password":
@@ -62,7 +61,6 @@ const ResetPassword: React.FC = () => {
                 }}
                 validationSchema={SignupValidationSchema}
                 onSubmit={async (values) => {
-                  console.log(values);
                   try {
                     const response = await ResetPasswordAPI(
                       values.email,

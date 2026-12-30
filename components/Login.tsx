@@ -44,7 +44,6 @@ const Login = () => {
                 }}
                 validationSchema={LoginValidationSchema}
                 onSubmit={async (values) => {
-                  console.log(values);
                   try {
                     const response = await getAccessTokenApi(
                       values.usr,

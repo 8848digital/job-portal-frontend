@@ -8,7 +8,6 @@ import GetSavedJobAPI from "@/services/api/profile_api/saved_jobs_api";
 const useProfileQuery = () => {
   const dispatch = useDispatch();
   const token = useSelector(get_access_token);
-  console.log("profile token", token.token);
 
   const [profileQuery, setProfileQuery] = useState({
     isLoading: true,

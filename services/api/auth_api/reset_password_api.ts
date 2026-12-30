@@ -19,7 +19,13 @@ const ResetPasswordAPI = async (email?: any, new_password?: any, token?: any) =>
     };
     await axios
         .post(
-            `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}&email=${email}&new_password=${new_password}`, undefined, config)
+            `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}`,
+            // The new password travels in the form body, not in the address of the call.
+            new URLSearchParams({
+                email: String(email ?? ""),
+                new_password: String(new_password ?? ""),
+            }),
+            config)
         .then((res) => {
             response = res?.data?.message?.msg;
             console.log(response, "pass reset response in api");

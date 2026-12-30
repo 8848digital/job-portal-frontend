@@ -33,7 +33,6 @@ const useJobDetail = () => {
     resume?: string,
     consent?: number
   ) => {
-    console.log("token", tokenFromStore.token);
     if (
       tokenFromStore.token !== "" &&
       tokenFromStore.token !== null &&
