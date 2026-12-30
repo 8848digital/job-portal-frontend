@@ -37,10 +37,8 @@ const ForgotPassword = () => {
                 onSubmit={async (values, action) => {
                   try {
                     const response = await ForgetPasswordLinkAPI(values.email);
-                    console.log(response);
                     // On success
                     if (response === "success") {
-                      console.log("success");
                       // Show a success notification
                       toast.success("Link Send Successfully", {
                         autoClose: 1000,

@@ -23,10 +23,8 @@ const ForgetPasswordLinkAPI =async (email?:any, token?:any) => {
             `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}&email=${email}&link=${link}`,undefined,config)
         .then((res) => {
             response = res?.data?.message?.msg;
-            console.log(response, "pass reset response in api");
         })
         .catch((err) => {
-            console.log(err, "response in api");
         });
     return response;
 }

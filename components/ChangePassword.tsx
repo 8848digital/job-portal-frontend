@@ -75,7 +75,6 @@ const ChangePassword: React.FC = () => {
                       values.new_password,
                       login?.token
                     );
-                    console.log(response);
                     if (response === "success") {
                       toast.success("password Change successful", {
                         autoClose: 3000,
@@ -84,7 +83,6 @@ const ChangePassword: React.FC = () => {
                       LogoutList();
                       dispatch(ClearToken());
                       localStorage.removeItem("LoggedIn");
-                      console.log("Logged out");
                       router.push("/");
                     } else if (response === "error") {
                       toast.error("Wrong password", {
