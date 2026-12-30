@@ -1,9 +1,10 @@
 import { CONSTANTS } from "@/services/config/app-config";
 import axios from "axios";
+import { failedAnswer, readAnswer } from "@/services/api/portal-message";
 
 // Uploads a resume through the portal's own guest call (entity `resume_upload`,
 // method `upload`). No key is sent. The whole axios response is returned: the
-// callers read `data.message.file_url`, or `data.message.error` when the portal
+// callers read `file_url`, or `error` when the portal
 // refuses the file.
 const UploadFileApi = async (request: any) => {
   let response: any;
@@ -22,6 +23,7 @@ const UploadFileApi = async (request: any) => {
       "Content-Type": "multipart/form-data",
       Accept: "application/json",
     },
+    timeout: 60000,
   };
   await axios
     .post(
@@ -30,18 +32,10 @@ const UploadFileApi = async (request: any) => {
       config
     )
     .then((res) => {
-      response = res;
+      response = readAnswer(res.data);
     })
     .catch((err) => {
-      if (err.code === "ECONNABORTED") {
-        response = "Request timed out";
-      } else if (err.code === "ERR_BAD_REQUEST") {
-        response = "Bad Request";
-      } else if (err.code === "ERR_INVALID_URL") {
-        response = "Invalid URL";
-      } else {
-        response = err;
-      }
+      response = failedAnswer(err);
     });
   return response;
 };

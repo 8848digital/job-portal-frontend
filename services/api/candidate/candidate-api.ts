@@ -1,5 +1,6 @@
 import axios from "axios";
 import { CONSTANTS } from "@/services/config/app-config";
+import { GENERIC_ERROR, failureText, portalMessage } from "@/services/api/portal-message";
 import {
   ApplicationStatus,
   CandidateApplication,
@@ -29,7 +30,6 @@ export const JOINING_DOCUMENT_MAX_MB = 5;
 /** Longest note or reason the portal keeps. */
 export const NOTE_MAX_LENGTH = 500;
 
-const GENERIC_ERROR = "Something went wrong. Please try again.";
 // What a portal without these calls answers (HTTP 200).
 const MISSING_TEXTS = ["Entity Not Found!", "Method Not Found!", "Version Not Found!"];
 // HTTP codes of a portal, or a server in front of it, that lacks the method.
@@ -232,8 +232,8 @@ const call = async <T>(
     const message = isRecord(answer) ? answer.message : undefined;
     if (!isRecord(message)) return failure(GENERIC_ERROR, false);
     if (message.msg !== "success") {
-      const error = text(message.error) || GENERIC_ERROR;
-      return failure(error, MISSING_TEXTS.indexOf(error) !== -1);
+      const error = text(message.error);
+      return failure(portalMessage(error), MISSING_TEXTS.indexOf(error) !== -1);
     }
     const data = read(message.data);
     return data === null ? failure(GENERIC_ERROR, false) : { ok: true, data };
@@ -242,7 +242,7 @@ const call = async <T>(
     if (status !== undefined && MISSING_CODES.indexOf(status) !== -1) {
       return failure(GENERIC_ERROR, true);
     }
-    return failure("We could not reach the server. Please try again.", false);
+    return failure(failureText(error), false);
   }
 };
 

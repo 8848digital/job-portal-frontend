@@ -1,5 +1,6 @@
 import {CONSTANTS} from "@/services/config/app-config"
 import axios from "axios";
+import { failedAnswer, readAnswer } from "@/services/api/portal-message";
 
 
 const ForgetPasswordLinkAPI =async (email?:any, token?:any) => {
@@ -20,11 +21,12 @@ const ForgetPasswordLinkAPI =async (email?:any, token?:any) => {
     };
     await axios
         .post(
-            `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}&email=${email}&link=${link}`,undefined,config)
+            `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}&email=${encodeURIComponent(email ?? "")}&link=${link}`,undefined,config)
         .then((res) => {
-            response = res?.data?.message?.msg;
+            response = readAnswer(res.data);
         })
         .catch((err) => {
+            response = failedAnswer(err);
         });
     return response;
 }

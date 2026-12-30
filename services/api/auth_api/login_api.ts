@@ -1,5 +1,6 @@
 import { useMutation } from "react-query";
 import axios from "axios";
+import { failedAnswer, readAnswer } from "@/services/api/portal-message";
 import { CONSTANTS } from "@/services/config/app-config";
 
 const getAccessTokenApi = async (usr: any, pwd: any) => {
@@ -22,18 +23,10 @@ const getAccessTokenApi = async (usr: any, pwd: any) => {
       }
     )
     .then((res) => {
-      response = res.data.message;
+      response = readAnswer(res.data);
     })
     .catch((err) => {
-      if (err.code === "ECONNABORTED") {
-        response = "Request timed out";
-      } else if (err.code === "ERR_BAD_REQUEST") {
-        response = "Bad Request";
-      } else if (err.code === "ERR_INVALID_URL") {
-        response = "Invalid URL";
-      } else {
-        response = err;
-      }
+      response = failedAnswer(err);
     });
   return response;
 };

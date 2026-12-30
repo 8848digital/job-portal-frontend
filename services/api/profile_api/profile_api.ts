@@ -1,8 +1,8 @@
 import { CONSTANTS } from "@/services/config/app-config";
 import axios from "axios";
+import { GENERIC_ERROR, failureText, readAnswer } from "@/services/api/portal-message";
 
 const GetProfileAPI = async (token: any) => {
-  let response: any;
   const version = CONSTANTS.VERSION;
   const method = "get_profile";
   const entity = "profile";
@@ -16,19 +16,19 @@ const GetProfileAPI = async (token: any) => {
     },
     timeout: 5000,
   };
-  await axios
+  // Throws an Error with a text to show.
+  const body = await axios
     .get(
       `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}`,
       config
     )
-    .then((res) => {
-      response = res.data.message.data;
-      console.log(response, "profile response in api");
-    })
+    .then((res) => res.data)
     .catch((err) => {
-      console.log(err, "response in api");
+      throw new Error(failureText(err));
     });
-  return response;
+  const answer = readAnswer(body);
+  if (answer.msg !== "success" || !answer.data) throw new Error(answer.error || GENERIC_ERROR);
+  return answer.data;
 };
 
 export default GetProfileAPI;

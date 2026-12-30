@@ -1,18 +1,15 @@
 import { CONSTANTS } from "@/services/config/app-config";
 import axios from "axios";
+import { failedAnswer, readAnswer } from "@/services/api/portal-message";
 
 const RegisterPost = async (request: any) => {
   let response: any;
   const version = CONSTANTS.VERSION;
   const method = "customer_signup";
   const entity = "registration";
-  console.log(request, "body");
   const params = `?version=${version}&method=${method}&entity=${entity}`;
-  const encodedPassword = encodeURIComponent(request.confirm_password);
-  console.log("register api", request);
 
   const formData = new FormData();
-  console.log("register api formData", formData);
   formData.append("email", request.email);
   formData.append("password", request.password);
   formData.append("name", request.name);
@@ -36,19 +33,10 @@ const RegisterPost = async (request: any) => {
       config
     )
     .then((res) => {
-      console.log(res, "response in api");
-      response = res.data.message;
+      response = readAnswer(res.data);
     })
     .catch((err) => {
-      if (err.code === "ECONNABORTED") {
-        response = "Request timed out";
-      } else if (err.code === "ERR_BAD_REQUEST") {
-        response = "Bad Request";
-      } else if (err.code === "ERR_INVALID_URL") {
-        response = "Invalid URL";
-      } else {
-        response = err;
-      }
+      response = failedAnswer(err);
     });
   return response;
 };
