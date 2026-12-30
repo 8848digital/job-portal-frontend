@@ -66,9 +66,12 @@ const ProfileMasterNew = () => {
             <div className="mb-5">
               <div>
                 <h4>Applied Jobs</h4>
-                <div>
-                  <p>No Applied Jobs<span><Link className="nav-link text-primary" href="/jobs">Click to Apply</Link></span></p>
-                </div>
+                {/* Said only when the list has loaded and is empty. */}
+                {!appliedJobsQuery.isLoading && !appliedJobsQuery.error && !(appliedJobsQuery.data && appliedJobsQuery.data.length > 0) && (
+                  <div>
+                    <p>No Applied Jobs<span><Link className="nav-link text-primary" href="/jobs">Click to Apply</Link></span></p>
+                  </div>
+                )}
                 {myApplications.error && (
                   <p className="font-size-3 text-gray" role="status">
                     We could not load the latest news on your applications.{" "}
