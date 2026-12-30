@@ -10,18 +10,21 @@ import { GENERIC_ERROR } from "@/services/api/portal-message";
 import useProfileQuery from "../profile_hooks";
 import { forgetReferral, referralFor, rememberReferral } from "./referral";
 import { visitSource } from "../visit-source";
+import type { DetailedJob } from "@/server/job-fields";
 
-const useJobDetail = () => {
+/** `serverJob` is the opening the page was built with; it is shown at once and read again. */
+const useJobDetail = (serverJob?: DetailedJob) => {
   const router = useRouter();
   const { query } = useRouter();
   const [detailData, setDetailData] = useState<any>({});
   const tokenFromStore = useSelector(get_access_token);
 
-  const { isLoading, data, error, refetch } = useQuery({
+  const { isLoading, data, error, refetch } = useQuery<any, any>({
     queryKey: ["job-detail", query.jobID],
     queryFn: () => GETJobDetailAPI(query.jobID),
     enabled: Boolean(query.jobID),
     retry: 1,
+    initialData: serverJob ? { message: { data: serverJob } } : undefined,
   });
 
   // A referral link's code (`?ref=`) is kept for this opening until the candidate applies.

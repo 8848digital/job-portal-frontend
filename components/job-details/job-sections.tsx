@@ -13,7 +13,7 @@ interface JobSectionsProps {
   sections?: JobSections | null;
 }
 
-const LIST_SECTIONS: { key: keyof JobSections; title: string }[] = [
+export const LIST_SECTIONS: { key: "responsibilities" | "requirements" | "nice_to_have" | "benefits"; title: string }[] = [
   { key: "responsibilities", title: "Responsibilities" },
   { key: "requirements", title: "Requirements" },
   { key: "nice_to_have", title: "Nice to Have" },
@@ -21,15 +21,15 @@ const LIST_SECTIONS: { key: keyof JobSections; title: string }[] = [
 ];
 
 // The API answer is not trusted to match the type, so every value is checked.
-const cleanText = (value: unknown): string =>
+export const cleanText = (value: unknown): string =>
   typeof value === "string" ? value.trim() : "";
 
-const cleanList = (value: unknown): string[] =>
+export const cleanList = (value: unknown): string[] =>
   Array.isArray(value)
     ? value.map(cleanText).filter((item) => item !== "")
     : [];
 
-const toParagraphs = (value: unknown): string[] =>
+export const toParagraphs = (value: unknown): string[] =>
   cleanText(value)
     .split(/\r?\n/)
     .map((line) => line.trim())

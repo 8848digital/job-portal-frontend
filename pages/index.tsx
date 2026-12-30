@@ -7,6 +7,7 @@ import FeaturedJobs from "@/components/Featuredjobs/FeaturedJobs";
 import { CONSTANTS } from "@/services/config/app-config";
 import { useEffect } from "react";
 import Head from "next/head";
+import PageMeta from "@/components/PageMeta";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -25,9 +26,12 @@ export default function Home() {
   if (CONSTANTS.CAREER_OPPORTUNITIES_PORTAL) {
     return (
       <>
+      <PageMeta
+        title="Explore career prospects at 8848 Digital, a leading software services company. Elevate your career with us!"
+        description="8848 Digital Job Portal - Find your dream job here"
+        path="/"
+      />
       <Head>
-        <title>Explore career prospects at 8848 Digital, a leading software services company. Elevate your career with us!</title>
-        <meta name="description" content="8848 Digital Job Portal - Find your dream job here" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon_8848.svg" />
       </Head>
