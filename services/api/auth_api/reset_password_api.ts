@@ -3,7 +3,7 @@ import axios from "axios";
 import { failedAnswer, readAnswer } from "@/services/api/portal-message";
 
 
-const ResetPasswordAPI = async (email?: any, new_password?: any, token?: any) => {
+const ResetPasswordAPI = async (email?: any, new_password?: any, resetToken?: any) => {
 
     let response: any;
     const version = CONSTANTS.VERSION;
@@ -25,6 +25,8 @@ const ResetPasswordAPI = async (email?: any, new_password?: any, token?: any) =>
             new URLSearchParams({
                 email: String(email ?? ""),
                 new_password: String(new_password ?? ""),
+                // Part of the mailed link when the portal asks for it ("Password reset check": Token).
+                ...(typeof resetToken === "string" && resetToken ? { token: resetToken } : {}),
             }),
             config)
         .then((res) => {

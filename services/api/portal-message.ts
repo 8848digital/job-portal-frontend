@@ -41,7 +41,7 @@ const INTERNAL = [
   /[<>{}[\]`\\]/,
   /:\/\/|\/(api|app|assets|files|private|home)\//i,
   /\w_\w|\w\.\w+\.\w/,
-  /\b(frappe|erpnext|doctype|traceback|exception|sql|errno|python|undefined|null)\b/i,
+  /\b(traceback|exception|sql|errno|python|undefined|null)\b/i,
   /\w(Error|Exception)\b|\b(SELECT|INSERT|UPDATE|DELETE)\b/,
   /^could not find |not found$|^duplicate |^value missing|^failed to |permission for /i,
 ];

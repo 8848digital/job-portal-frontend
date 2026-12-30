@@ -1,4 +1,5 @@
 import { ProfileInterface } from '@/interfaces/profile-interface';
+import { FIELDS } from "@/services/config/app-config";
 import ResumeScore from '@/components/ResumeScore';
 import React from 'react'
 
@@ -38,12 +39,12 @@ const AppliedJobsCard = ({ isLoading, data, error }: ProfileInterface) => {
                   <ResumeScore score={job.custom_score} label={job.custom_label} size={88} />
                 </div> */}
                 {/* Application status from HRMS, shown only when the API sends it */}
-                {typeof job?.custom_hrms_stage === "string" &&
-                  job.custom_hrms_stage.trim() !== "" && (
+                {typeof job?.[FIELDS.stage] === "string" &&
+                  job[FIELDS.stage].trim() !== "" && (
                     <p className="font-size-3 text-gray mb-0 pt-4">
                       Status:{" "}
                       <span className="font-weight-semibold text-black-2">
-                        {job.custom_hrms_stage.trim()}
+                        {job[FIELDS.stage].trim()}
                       </span>
                     </p>
                   )}
