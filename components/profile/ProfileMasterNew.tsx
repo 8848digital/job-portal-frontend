@@ -10,10 +10,13 @@ import ProfileJobsCard from "@/cards/profile-jobs-card";
 import Loader from "react-loader-spinner";
 import JobsGridCard from "@/cards/jobs-grid-card";
 import FeaturedJobsGridCard from "@/cards/featured-jobs-grid-card";
+import useMyApplications from "@/hooks/candidate/my-applications-hook";
 
 const ProfileMasterNew = () => {
   const { profileQuery, appliedJobsQuery, savedJobsQuery, fetchProfileData } = useProfileQuery();
   const [activeTabIndex, setActiveTabIndex] = useState(0);
+  // Status, interview times and offer of each application, when the portal has them.
+  const myApplications = useMyApplications();
 
   return (
     <div className="bg-default-2 pt-8 pt-lg-8 pb-7 pb-lg-23 profile-wrapper">
@@ -66,6 +69,20 @@ const ProfileMasterNew = () => {
                 <div>
                   <p>No Applied Jobs<span><Link className="nav-link text-primary" href="/jobs">Click to Apply</Link></span></p>
                 </div>
+                {myApplications.error && (
+                  <p className="font-size-3 text-gray" role="status">
+                    We could not load the latest news on your applications.{" "}
+                    <button
+                      type="button"
+                      className="btn btn-link p-0 font-size-3 align-baseline"
+                      style={{ minWidth: 0, height: "auto", lineHeight: 1.5 }}
+                      onClick={myApplications.retry}
+                      disabled={myApplications.isLoading}
+                    >
+                      Try again
+                    </button>
+                  </p>
+                )}
                 <div className="row">
                   {appliedJobsQuery.isLoading ? (
                     <div
@@ -81,6 +98,8 @@ const ProfileMasterNew = () => {
                       isLoading={appliedJobsQuery.isLoading}
                       data={appliedJobsQuery.data}
                       error={appliedJobsQuery.error}
+                      applications={myApplications.applications}
+                      onApplicationsChanged={myApplications.refresh}
                     />
                   )}
                 </div>
