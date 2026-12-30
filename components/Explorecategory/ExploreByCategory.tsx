@@ -3,6 +3,7 @@ import { APIDataTypes } from "@/interfaces/api-data-types";
 import loading from "../../styles/jobs-list-loading.module.css";
 import React from "react";
 import Link from "next/link";
+import { categoryPath } from "@/components/jobs-listing/job-filters";
 
 const ExploreByCategory = () => {
   const { isLoading, data, error }: APIDataTypes = useCategories();
@@ -87,7 +88,7 @@ const ExploreByCategory = () => {
                     key={index}
                   >
                     <Link
-                      href="/jobs"
+                      href={categoryPath(category?.name || category?.title)}
                       className="icon-color bg-white border border-color-2 rounded-4 pl-9 pt-10 pb-3 pr-7 hover-shadow-1 mb-9 d-block w-100"
                     >
                       <div className="d-flex flex-column just-content-center align-items-center">
