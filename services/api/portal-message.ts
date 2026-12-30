@@ -19,10 +19,13 @@ const BY_STATUS: Record<number, string> = {
   429: "Too many attempts. Please try again later.",
 };
 
+/** Shown at sign-up; the page adds the link to set a new password. */
+export const ACCOUNT_EXISTS = "You already have an account with this email address.";
+
 // Texts of the portal that read better in other words.
 const REWORDED: Record<string, string> = {
   "User With this email Does Not Exists": "We could not find an account with this email address.",
-  "User Already Exists": "An account with this email address already exists. Please log in.",
+  "User Already Exists": ACCOUNT_EXISTS,
   "User does not exist.": LOGIN_AGAIN,
   "User does not exists.": LOGIN_AGAIN,
   "Incorrect Old Password!": "The old password is not correct.",

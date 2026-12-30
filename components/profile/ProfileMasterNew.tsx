@@ -67,8 +67,9 @@ const ProfileMasterNew = () => {
             <div className="mb-5">
               <div>
                 <h4>Applied Jobs</h4>
-                {/* Said only when the list has loaded and is empty. */}
-                {!appliedJobsQuery.isLoading && !appliedJobsQuery.error && !(appliedJobsQuery.data && appliedJobsQuery.data.length > 0) && (
+                {/* Said only when both lists have loaded and are empty: an application HR added is only in the second. */}
+                {!appliedJobsQuery.isLoading && !appliedJobsQuery.error && !(appliedJobsQuery.data && appliedJobsQuery.data.length > 0) &&
+                  !myApplications.isLoading && myApplications.applications.length === 0 && (
                   <div>
                     <p>You have not applied for any job yet. <Link className="text-primary" href="/jobs">Browse jobs</Link></p>
                   </div>

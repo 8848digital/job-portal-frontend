@@ -4,7 +4,7 @@ import { FIELDS, jobPath } from "@/services/config/app-config";
 import ResumeScore from "@/components/ResumeScore";
 import Link from "next/link";
 import JobTags from "@/components/JobTags";
-import { applicationNames, shortText } from "@/components/job-details/job-names";
+import { applicationNames, GONE, linkedOpening, openingGone, shortText } from "@/components/job-details/job-names";
 import React from "react";
 import { CandidateApplication } from "@/interfaces/candidate-interface";
 import { readStatus } from "@/services/api/candidate/candidate-api";
@@ -21,6 +21,28 @@ interface ProfileJobsCardProps extends ProfileInterface {
   onApplicationsChanged?: () => Promise<void>;
 }
 
+/** The name of the job; a link only while there is an opening to open. */
+const JobHeading = ({ row }: { row: unknown }) => {
+  const { title, role } = applicationNames(row);
+  const opening = linkedOpening(row);
+  const look = "font-size-7 text-black-2 font-weight-bold mb-4";
+  return (
+    <>
+      <h2 className="mt-n4 mb-3">
+        {opening ? (
+          <Link href={jobPath(opening)} className={look}>
+            {title}
+          </Link>
+        ) : (
+          <span className={look}>{title}</span>
+        )}
+      </h2>
+      {role && <p className="font-size-4 text-gray mb-3">{role}</p>}
+      {openingGone(row) && <p className="font-size-4 text-gray mb-3">{GONE}</p>}
+    </>
+  );
+};
+
 const nothingToRefresh = async () => {};
 
 const ProfileJobsCard = ({
@@ -35,27 +57,16 @@ const ProfileJobsCard = ({
       {data?.map((job: any, index: any) => {
         // What the portal tells about this application; without it the card is as before.
         const application = findApplication(applications, job);
-        const { title, role } = applicationNames({
-          ...job,
-          opening_title: job?.opening_title || application?.opening_title,
-        });
+        const row = { ...job, opening_title: job?.opening_title || application?.opening_title };
         const summary = shortText(job?.job_summary, 100);
         const rowStatus = application ? null : readStatus(job?.public_status);
         return (
           <div className="col-12 col-lg-6" key={index}>
             <div className="bg-white px-8 pt-9 pb-7 rounded-4 mb-9 feature-cardOne-adjustments" style={{ position: "relative" }}>
               {/* Header: title + resume score */}
-              <div className="d-flex align-items-center justify-content-between mb-3" style={{ paddingRight: "90px" }}>
-                <h2 className="mt-n4 mb-0">
-                  <Link
-                    href={job?.job_title ? jobPath(job.job_title) : "/jobs"}
-                    className="font-size-7 text-black-2 font-weight-bold mb-4"
-                  >
-                    {title}
-                  </Link>
-                </h2>
+              <div style={{ paddingRight: "90px" }}>
+                <JobHeading row={row} />
               </div>
-              {role && <p className="font-size-4 text-gray mb-3">{role}</p>}
               {/* <div style={{ position: "absolute", top: "24px", right: "24px", zIndex: 10 }}>
                 <ResumeScore score={job.custom_score} label={job.custom_label} size={88} />
               </div> */}
@@ -101,28 +112,17 @@ const ProfileJobsCard = ({
         );
       })}
       {/* Applications the list above does not show, so nothing the portal reports is lost */}
-      {applicationsWithoutRow(applications, data).map((application) => {
-        const { title, role } = applicationNames(application);
-        return (
+      {applicationsWithoutRow(applications, data).map((application) => (
         <div className="col-12 col-lg-6" key={application.application}>
           <div className="bg-white px-8 pt-9 pb-7 rounded-4 mb-9 feature-cardOne-adjustments">
-            <h2 className="mt-n4 mb-3">
-              <Link
-                href={jobPath(application.job_title)}
-                className="font-size-7 text-black-2 font-weight-bold mb-4"
-              >
-                {title}
-              </Link>
-            </h2>
-            {role && <p className="font-size-4 text-gray mb-3">{role}</p>}
+            <JobHeading row={application} />
             <ApplicationProgress
               application={application}
               onChanged={onApplicationsChanged}
             />
           </div>
         </div>
-        );
-      })}
+      ))}
     </>
   );
 };

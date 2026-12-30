@@ -59,7 +59,7 @@ const Login = () => {
                         autoClose: 3000,
                         className: "custom-toast",
                       });
-                      router.push("/");
+                      router.push(router.query.next === "profile" ? "/profile" : "/");
                     } else {
                       toast.error(signedIn?.payload?.error || response?.error || GENERIC_ERROR, {
                         autoClose: 5000,
@@ -139,10 +139,8 @@ const Login = () => {
                       </Link>
                     </p>
                     <p className="font-size-4 text-center heading-default-color">
-                      Forgot Password?{" "}
                       <Link className="text-primary" href="/forgot-password">
-                        {" "}
-                        Click here
+                        Forgot password?
                       </Link>
                     </p>
                   </Form>

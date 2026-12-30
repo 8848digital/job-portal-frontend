@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Formik, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import { GENERIC_ERROR } from "@/services/api/portal-message";
+import { ACCOUNT_EXISTS, GENERIC_ERROR } from "@/services/api/portal-message";
 import { Form as BootstrapForm, Button } from "react-bootstrap";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -30,6 +30,7 @@ const Register: React.FC = () => {
   const [uploadResponse, setUploadResponse] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [accountExists, setAccountExists] = useState(false);
   const [errForFileSizeExceedingLength, setErrForFileSizeExceedingLength] =
     useState<boolean>(false);
   const [errorInUploadingFile, setErrorInUploadingFile] =
@@ -93,6 +94,7 @@ const Register: React.FC = () => {
                 }}
                 validationSchema={SignupValidationSchema}
                 onSubmit={async (values) => {
+                  setAccountExists(false);
                   try {
                     // The stored address is the one the upload answered, not a path built
                     // from the name of the file on the visitor's computer.
@@ -106,6 +108,8 @@ const Register: React.FC = () => {
                         className: "custom-toast",
                       });
                       router.push("/login");
+                    } else if (response?.error === ACCOUNT_EXISTS) {
+                      setAccountExists(true);
                     } else {
                       toast.error(response?.error || GENERIC_ERROR, {
                         autoClose: 5000,
@@ -297,6 +301,14 @@ const Register: React.FC = () => {
                         </div>
                       </div>
                       <div className="col-12 text-center">
+                        {accountExists && (
+                          <div className="alert alert-warning font-size-4" role="alert">
+                            {ACCOUNT_EXISTS}{" "}
+                            <Link href="/forgot-password" className="text-primary">
+                              Set a new password
+                            </Link>
+                          </div>
+                        )}
                         <div className="form-group mb-8">
                           <Button
                             type="submit"
