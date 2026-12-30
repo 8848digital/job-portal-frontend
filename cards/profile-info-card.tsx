@@ -1,6 +1,7 @@
 import { ProfileInterface } from "@/interfaces/profile-interface";
-import { fileUrl } from "@/services/config/app-config";
+import { fileUrl, isPrivateFile } from "@/services/config/app-config";
 import UploadFileApi from "@/services/api/auth_api/upload_file_api";
+import OpenOwnResume from "@/services/api/profile_api/open_resume_api";
 import UpdateProfileAPI from "@/services/api/profile_api/update_profile_api";
 import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { get_access_token } from "@/store/slices/auth_slice/login_slice";
@@ -65,6 +66,12 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
     setSelectedFile(file);
   };
 
+  const handleOpenResume = async () => {
+    setSaveError(null);
+    const problem = await OpenOwnResume(token);
+    if (problem) setSaveError(problem);
+  };
+
   const handleSave = async () => {
     if (!name.trim()) {
       setSaveError("Name is required.");
@@ -125,7 +132,8 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
       setSaveSuccess("Profile updated successfully!");
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
-      setUploadedFileUrl(resumeUrl);
+      // The portal answers where the resume is stored, which can differ from the upload's answer.
+      setUploadedFileUrl(updateRes.data?.resume || resumeUrl);
       setTimeout(() => {
         setShowModal(false);
         setSaveSuccess(null);
@@ -295,7 +303,18 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
               </Form.Label>
 
               {/* Current resume link */}
-              {uploadedFileUrl && !selectedFile && fileUrl(uploadedFileUrl) && (
+              {isPrivateFile(uploadedFileUrl) && !selectedFile && (
+                <div className="mb-3">
+                  <button
+                    type="button"
+                    onClick={handleOpenResume}
+                    className="btn btn-link p-0 font-size-3 text-primary"
+                  >
+                    <i className="fas fa-file-alt mr-1"></i> View current resume
+                  </button>
+                </div>
+              )}
+              {uploadedFileUrl && !isPrivateFile(uploadedFileUrl) && !selectedFile && fileUrl(uploadedFileUrl) && (
                 <div className="mb-3">
                   <a
                     href={fileUrl(uploadedFileUrl)}

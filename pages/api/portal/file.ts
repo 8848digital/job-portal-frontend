@@ -1,16 +1,23 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { portalOrigin, readPublicFile } from "@/server/portal-proxy";
+import { portalOrigin, readOwnResume, readPublicFile } from "@/server/portal-proxy";
 
 export const config = { api: { responseLimit: false, externalResolver: true } };
 
-/** A public resume of the portal, `?name=<file name>`, served under the address of this site. */
+/**
+ * A resume of the portal, served under the address of this site: a public one with
+ * `?name=<file name>`, or without a name the signed-in candidate's own.
+ */
 const handler = async (request: NextApiRequest, response: NextApiResponse) => {
   const origin = portalOrigin();
   const name = request.query.name;
   const file =
-    origin && request.method === "GET" && typeof name === "string"
-      ? await readPublicFile(origin, request, name)
-      : null;
+    !origin || request.method !== "GET"
+      ? null
+      : typeof name === "string"
+        ? await readPublicFile(origin, request, name)
+        : name === undefined
+          ? await readOwnResume(origin, request)
+          : null;
   response.setHeader("Cache-Control", "no-store");
   response.setHeader("X-Content-Type-Options", "nosniff");
   if (!file) {

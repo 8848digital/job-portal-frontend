@@ -42,7 +42,10 @@ export const FIELDS =
     ? { stage: "application_stage", description: "job_description" }
     : { stage: "custom_hrms_stage", description: "custom_job_description" };
 
-/** Address of a stored resume (`/files/<name>`); empty when it cannot be opened from here. */
+/** A resume the portal shows only to its owner: opened with OpenOwnResume, not with a link. */
+export const isPrivateFile = (path: string): boolean => /^\/private\/files\//.test(path);
+
+/** Address of a stored public resume (`/files/<name>`); empty when it cannot be opened from here. */
 export const fileUrl = (path: string): string => {
   if (process.env.PORTAL_PROXY !== "1") return `${CONSTANTS.API_BASE_URL}${path}`;
   const name = /^\/files\/([^/]+)$/.exec(path)?.[1];
