@@ -4,6 +4,7 @@ import "react-tabs/style/react-tabs.css";
 import useProfileQuery from "@/hooks/profile_hooks";
 import { applied_jobs_data } from "../../datasets/applied-jobs";
 import Link from "next/link";
+import ErrorNotice from "@/components/ErrorNotice";
 import ProfileInfoCard from "@/cards/profile-info-card";
 import AppliedJobsCard from "@/cards/applied-jobs-card";
 import ProfileJobsCard from "@/cards/profile-jobs-card";
@@ -13,7 +14,7 @@ import FeaturedJobsGridCard from "@/cards/featured-jobs-grid-card";
 import useMyApplications from "@/hooks/candidate/my-applications-hook";
 
 const ProfileMasterNew = () => {
-  const { profileQuery, appliedJobsQuery, savedJobsQuery, fetchProfileData } = useProfileQuery();
+  const { profileQuery, appliedJobsQuery, savedJobsQuery, fetchProfileData, fetchAppliedJobsData, fetchSavedJobsData } = useProfileQuery();
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   // Status, interview times and offer of each application, when the portal has them.
   const myApplications = useMyApplications();
@@ -48,7 +49,7 @@ const ProfileMasterNew = () => {
                       <span className="sr-only">Loading...</span>
                     </div>
                   ) : profileQuery.error ? (
-                    <div>Error</div>
+                    <ErrorNotice message={profileQuery.error} onRetry={fetchProfileData} />
                   ) : (
                     <ProfileInfoCard
                       isLoading={profileQuery.isLoading}
@@ -95,7 +96,9 @@ const ProfileMasterNew = () => {
                       <span className="sr-only">Loading...</span>
                     </div>
                   ) : appliedJobsQuery.error ? (
-                    <div>Error</div>
+                    <div className="col-12">
+                      <ErrorNotice message={appliedJobsQuery.error} onRetry={fetchAppliedJobsData} />
+                    </div>
                   ) : (
                     <ProfileJobsCard
                       isLoading={appliedJobsQuery.isLoading}
@@ -110,14 +113,16 @@ const ProfileMasterNew = () => {
 
               <div>
                 <h4 className="mt-5">Saved Jobs</h4>
-                {savedJobsQuery.data && savedJobsQuery.data.length > 0 ? (
+                {savedJobsQuery.isLoading || savedJobsQuery.error || (savedJobsQuery.data && savedJobsQuery.data.length > 0) ? (
                   <div className="row">
                     {savedJobsQuery.isLoading ? (
                       <div className="spinner-border text-success text-center" role="status">
                         <span className="sr-only">Loading...</span>
                       </div>
                     ) : savedJobsQuery.error ? (
-                      <div>Error</div>
+                      <div className="col-12">
+                        <ErrorNotice message={savedJobsQuery.error} onRetry={fetchSavedJobsData} />
+                      </div>
                     ) : (
                       <ProfileJobsCard
                         isLoading={savedJobsQuery.isLoading}

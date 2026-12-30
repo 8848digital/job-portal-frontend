@@ -1,4 +1,5 @@
 import { APIDataTypes } from "@/interfaces/api-data-types";
+import ErrorNotice from "@/components/ErrorNotice";
 import FilterSection from "./filter-section";
 import JobSearch from "./job-search";
 import JobsCardContainer from "./jobs-card-container";
@@ -8,6 +9,8 @@ const JobsListMaster = ({
   jobListIsLoading,
   jobListData,
   jobListError,
+  onRetryJobs,
+  onRetryFilters,
   filterLoading,
   filterData,
   filterError,
@@ -34,6 +37,7 @@ const JobsListMaster = ({
               isLoading={filterLoading}
               data={filterData}
               error={filterError}
+              onRetry={onRetryFilters}
               selectedFilters={selectedFilters}
               handleApplyFilters={handleApplyFilters}
             />
@@ -60,7 +64,7 @@ const JobsListMaster = ({
               {/* count of jobs div starts */}
               <div className="d-flex align-items-center justify-content-between">
                 <h5 className="font-size-4 font-weight-normal text-default-color">
-                  {jobListData?.length} Job Openings
+                  {!jobListIsLoading && !jobListError && `${jobListData?.length} Job Openings`}
                   {/* <span className="heading-default-color">120</span> results for{" "}
                   <span className="heading-default-color">UI Designer</span> */}
                 </h5>
@@ -71,9 +75,7 @@ const JobsListMaster = ({
                 {jobListError ? (
                   <div className="row justify-content-center">
                     <div className="col-12">
-                      <h6>
-                        Something went wrong ... Please look back in sometime
-                      </h6>
+                      <ErrorNotice message={jobListError} onRetry={onRetryJobs} />
                     </div>
                   </div>
                 ) : (

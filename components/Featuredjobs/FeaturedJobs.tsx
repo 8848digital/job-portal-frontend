@@ -1,11 +1,13 @@
 import FeaturedJobsGridCard from "@/cards/featured-jobs-grid-card";
 import useJobsList from "@/hooks/jobs-list-hook";
 import React from "react";
+import ErrorNotice from "@/components/ErrorNotice";
 import JobsListLoading from "../jobs-listing/jobs-list-loading";
 
 const FeaturedJobs = () => {
   const {
     jobsListQuery,
+    retryJobsList,
     appliedJobsQuery,
     savedJobsQuery,
     createJobApplicantFunction,
@@ -24,6 +26,8 @@ const FeaturedJobs = () => {
           <JobsListLoading />
         </>
       );
+    } else if (jobsListQuery.error) {
+      return <ErrorNotice message={jobsListQuery.error} onRetry={retryJobsList} />;
     } else {
       return (
         <>

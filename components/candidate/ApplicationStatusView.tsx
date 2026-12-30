@@ -14,7 +14,14 @@ const COLOURS: Record<StageKey, { background: string; color: string }> = {
 };
 
 /** The status chip of an application, the day it changed and the next step. */
-const ApplicationStatusView = ({ status }: { status: ApplicationStatus }) => {
+const ApplicationStatusView = ({
+  status,
+  hideNextStep = false,
+}: {
+  status: ApplicationStatus;
+  /** True while a card below says what to do now, or shows the booked interview. */
+  hideNextStep?: boolean;
+}) => {
   const since = dayText(status.changed_on);
   return (
     <div className="mb-3">
@@ -25,7 +32,7 @@ const ApplicationStatusView = ({ status }: { status: ApplicationStatus }) => {
         </span>
         {since && <span className="ml-3">since {since}</span>}
       </p>
-      {status.next_step && (
+      {status.next_step && !hideNextStep && (
         <p className="font-size-3 text-black-2 mt-3 mb-0">
           <span className="font-weight-semibold">Next step:</span>{" "}
           {status.next_step}
