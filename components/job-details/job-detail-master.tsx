@@ -2,7 +2,6 @@ import Link from "next/link";
 import { job_details_data } from "../../datasets/job-details";
 import { APIDataTypes } from "@/interfaces/api-data-types";
 import { FIELDS } from "@/services/config/app-config";
-import ResumeScore from "@/components/ResumeScore";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { get_access_token } from "@/store/slices/auth_slice/login_slice";
@@ -12,6 +11,7 @@ import JobSectionsView, {
   hasSectionContent,
 } from "@/components/job-details/job-sections";
 import JobDescriptionHtml from "@/components/job-details/job-description-html";
+import { openingMatcher, openingNames, valuesOf } from "@/components/job-details/job-names";
 import useMyApplications from "@/hooks/candidate/my-applications-hook";
 import ApplicationProgress from "@/components/candidate/ApplicationProgress";
 
@@ -37,15 +37,18 @@ const JobDetailMaster = ({
           (item) => item.job_title === openingName
         )
       : undefined;
-  const appliedJobsDesignationSet = new Set(
-    appliedJobsQuery?.map((item: any) => item.designation)
-  );
-  const savedJobsDesignationSet = new Set(
-    savedJobsQuery?.map((item: any) => item.designation)
-  );
-  const matchedAppliedJob = appliedJobsQuery?.find(
-    (item: any) => item.designation === data?.message?.data?.designation
-  );
+  const job = data?.message?.data;
+  const { title, role } = openingNames(job);
+  const isApplied = openingMatcher(appliedJobsQuery)(job);
+  const isSaved = openingMatcher(savedJobsQuery)(job);
+  // What the portal does not say about the opening is left out of the page.
+  const facts = [
+    { icon: "fas fa-dollar-sign", text: "As per Industry standard" },
+    { icon: "fas fa-briefcase", text: valuesOf(job?.employement_type).join(" / ") },
+    { icon: "fas fa-map-marker-alt", text: valuesOf(job?.working_module).join(" / ") },
+  ].filter((fact) => fact.text !== "");
+  const softSkills = valuesOf(job?.soft_skills);
+  const technicalSkills = valuesOf(job?.technical_skills);
   const returnFormattedDate = (raw_date: any) => {
     const splitDate: any = raw_date?.split(" ");
     const options: any = { year: "numeric", month: "long", day: "numeric" };
@@ -83,8 +86,9 @@ const JobDetailMaster = ({
                         {/* media texts start */}
                         <div>
                           <h3 className="font-size-6 mb-0">
-                            {data?.message?.data?.designation}
+                            {title}
                           </h3>
+                          {role && <p className="font-size-4 text-black-2 mb-0">{role}</p>}
                           <span className="font-size-3 text-gray line-height-2">
                             8848 Digital LLP
                           </span>
@@ -97,35 +101,20 @@ const JobDetailMaster = ({
                       {/* media date start */}
                       <div className="media justify-content-md-end">
                         <p className="font-size-4 text-gray mb-0">
-                          {returnFormattedDate(data?.message?.data?.modified)}
+                          {job?.modified && returnFormattedDate(job.modified)}
                         </p>
                       </div>
                       {/* media date end */}
                     </div>
-                    {/* Resume Score — dynamic score matching current applied job details */}
-                    {/* <div className="col-md-2 d-flex justify-content-end pt-5 pt-md-0">
-                      <ResumeScore
-                        score={matchedAppliedJob?.custom_score}
-                        label={matchedAppliedJob?.custom_label}
-                        size={96}
-                      />
-                    </div> */}
                   </div>
                   <div className="row pt-9">
                     <div className="col-12">
                       {/* card-btn-group start */}
                       <div className="card-btn-group">
-                        {appliedJobsDesignationSet?.has(
-                          data?.message?.data?.designation
-                        ) ? (
+                        {isApplied ? (
                           <>
                             <a
-                              className={`btn btn-green text-uppercase btn-medium rounded-3 w-180 mr-4 mb-5 ${appliedJobsDesignationSet?.has(
-                                data?.message?.data?.designation
-                              )
-                                  ? "disabled"
-                                  : null
-                                }`}
+                              className={`btn btn-green text-uppercase btn-medium rounded-3 w-180 mr-4 mb-5 disabled`}
                             >
                               Applied
                             </a>
@@ -148,16 +137,9 @@ const JobDetailMaster = ({
                           </>
                         )}
 
-                        {savedJobsDesignationSet?.has(
-                          data?.message?.data?.designation
-                        ) ? (
+                        {isSaved ? (
                           <a
-                            className={`btn btn-outline-mercury text-black-2 text-uppercase h-px-48 rounded-3 mb-5 px-5  ${savedJobsDesignationSet?.has(
-                              data?.message?.data?.designation
-                            )
-                                ? "disabled"
-                                : null
-                              }`}
+                            className={`btn btn-outline-mercury text-black-2 text-uppercase h-px-48 rounded-3 mb-5 px-5 disabled`}
                           >
                             <i className="icon icon-bookmark-2 font-weight-bold mr-4 font-size-4"></i>{" "}
                             Saved
@@ -201,134 +183,59 @@ const JobDetailMaster = ({
 
                 <div className="job-details-content pt-8 pl-sm-9 pl-6 pr-sm-9 pr-6 pb-6 border-bottom border-width-1 border-default-color light-mode-texts">
                   <div className="row mb-7">
-                    <div className="col-md-4 mb-md-0 mb-6">
-                      <div className="media justify-content-md-start">
-                        <div className="image mr-5">
-                          {/* <img src="/image/svg/icon-dolor.svg" className="svg-icon" alt="" /> */}
-                          <div className="circle-icon">
-                            <i className="fas fa-dollar-sign"></i>
+                    {facts.map((fact) => (
+                      <div className="col-md-4 mb-md-0 mb-6" key={fact.icon}>
+                        <div className="media justify-content-md-start">
+                          <div className="image mr-5">
+                            <div className="circle-icon">
+                              <i className={fact.icon}></i>
+                            </div>
+                          </div>
+                          <div style={{ paddingTop: "4px" }}>
+                            <p className="font-weight-semibold font-size-4 text-black mb-0">
+                              {fact.text}
+                            </p>
                           </div>
                         </div>
-                        <div style={{ paddingTop: "4px" }}>
-                          <p className="font-weight-semibold font-size-4 text-black mb-0">
-                            As per Industry standard
-                          </p>
-                        </div>
                       </div>
-                    </div>
-                    <div className="col-md-4 pr-lg-0 pl-lg-10 mb-md-0 mb-6">
-                      <div className="media justify-content-md-start">
-                        <div className="image mr-5">
-                          {/* <img src="/image/svg/icon-briefcase.svg" className="svg-icon" alt="" /> */}
-                          <div className="circle-icon">
-                            <i className="fas fa-briefcase"></i>
-                          </div>
-                        </div>
-                        <div style={{ paddingTop: "4px" }}>
-                          <p className="font-weight-semibold font-size-4 text-black mb-0">
-                            {data?.message?.data?.employement_type?.length >
-                              1 ? (
-                              <>
-                                {data?.message?.data?.employement_type?.map(
-                                  (module_name: any, index: number) => (
-                                    <span key={index}>
-                                      {module_name}
-                                      {index !==
-                                        data?.message?.data?.employement_type
-                                          ?.length -
-                                        1 && "/"}
-                                    </span>
-                                  )
-                                )}
-                              </>
-                            ) : (
-                              <>
-                                {data?.message?.data?.employement_type?.map(
-                                  (module_name: any) => (
-                                    <span key={module_name}>{module_name}</span>
-                                  )
-                                )}
-                              </>
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-md-4 pl-lg-0">
-                      <div className="media justify-content-md-start">
-                        <div className="image mr-5">
-                          {/* <img src="/image/svg/icon-location.svg" className="svg-icon" alt="" /> */}
-                          <div className="circle-icon">
-                            <i className="fas fa-map-marker-alt"></i>
-                          </div>
-                        </div>
-                        <div style={{ paddingTop: "4px" }}>
-                          <p className="font-weight-semibold font-size-4 text-black mb-0">
-                            {data?.message?.data?.working_module?.length > 1 ? (
-                              <>
-                                {data?.message?.data?.working_module?.map(
-                                  (module_name: any, index: number) => (
-                                    <span key={index}>
-                                      {module_name}
-                                      {index !==
-                                        data?.message?.data?.working_module
-                                          ?.length -
-                                        1 && "/"}
-                                    </span>
-                                  )
-                                )}
-                              </>
-                            ) : (
-                              <>
-                                {data?.message?.data?.working_module?.map(
-                                  (module_name: any) => (
-                                    <span key={module_name}>{module_name}</span>
-                                  )
-                                )}
-                              </>
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                    ))}
                   </div>
 
                   <div className="row">
-                    <div className="col-md-4 mb-lg-0 mb-10">
-                      <div className="tags">
-                        <p className="font-size-4 text-gray mb-0">Soft Skill</p>
-                        <ul className="list-unstyled mr-n3 mb-0">
-                          {data?.message?.data?.soft_skills?.map(
-                            (skill: string) => {
-                              return (
-                                <li className="d-block font-size-4 text-black-2 mt-2">
-                                  <span className="d-inline-block mr-2">•</span>
-                                  {skill}
-                                </li>
-                              );
-                            }
-                          )}
-                        </ul>
+                    {softSkills.length > 0 && (
+                      <div className="col-md-4 mb-lg-0 mb-10">
+                        <div className="tags">
+                          <p className="font-size-4 text-gray mb-0">Soft Skill</p>
+                          <ul className="list-unstyled mr-n3 mb-0">
+                            {softSkills.map((skill) => (
+                              <li className="d-block font-size-4 text-black-2 mt-2" key={skill}>
+                                <span className="d-inline-block mr-2">•</span>
+                                {skill}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-md-4 pr-lg-0 pl-lg-10 mb-lg-0 mb-8">
-                      <div className="tags">
-                        <p className="font-size-4 text-black mb-3">
-                          Technical Skill
-                        </p>
-                        <ul className="d-flex list-unstyled flex-wrap pr-sm-25 pr-md-0">
-                          {data?.message?.data?.technical_skills?.map(
-                            (skill: string) => {
-                              return (
-                                <li className="bg-regent-opacity-15 mr-3 h-px-33 text-center flex-all-center rounded-3 px-5 font-size-3 text-black-2 mt-2">
-                                  {skill}
-                                </li>
-                              );
-                            }
-                          )}
-                        </ul>
+                    )}
+                    {technicalSkills.length > 0 && (
+                      <div className="col-md-4 mb-lg-0 mb-8">
+                        <div className="tags">
+                          <p className="font-size-4 text-black mb-3">
+                            Technical Skill
+                          </p>
+                          <ul className="d-flex list-unstyled flex-wrap pr-sm-25 pr-md-0">
+                            {technicalSkills.map((skill) => (
+                              <li
+                                className="bg-regent-opacity-15 mr-3 h-px-33 text-center flex-all-center rounded-3 px-5 font-size-3 text-black-2 mt-2"
+                                key={skill}
+                              >
+                                {skill}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
 
@@ -364,17 +271,10 @@ const JobDetailMaster = ({
                         </p> */}
                       </div>
 
-                      {appliedJobsDesignationSet?.has(
-                        data?.message?.data?.designation
-                      ) ? (
+                      {isApplied ? (
                         <>
                           <a
-                            className={`btn btn-green text-uppercase btn-medium rounded-3 w-180 mr-4 mb-5 ${appliedJobsDesignationSet?.has(
-                              data?.message?.data?.designation
-                            )
-                                ? "disabled"
-                                : null
-                              }`}
+                            className={`btn btn-green text-uppercase btn-medium rounded-3 w-180 mr-4 mb-5 disabled`}
                           >
                             Applied
                           </a>
@@ -411,6 +311,7 @@ const JobDetailMaster = ({
           myApplications.refresh();
         }}
         designation={data?.message?.data?.designation || ""}
+        title={title}
         jobName={data?.message?.data?.name || ""}
         createJobApplicantFunction={createJobApplicantFunction}
       />

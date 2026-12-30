@@ -172,6 +172,7 @@ const readApplications = (value: unknown): CandidateApplication[] | null => {
     applications.push({
       application,
       job_title: text(item.job_title),
+      opening_title: text(item.opening_title),
       designation: text(item.designation),
       applied_on: text(item.applied_on),
       status,

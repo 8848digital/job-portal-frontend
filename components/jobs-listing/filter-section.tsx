@@ -13,6 +13,7 @@ const FilterSection = ({
     <div>
       {error && !data && <ErrorNotice message="The filters could not be loaded." onRetry={onRetry} />}
       {data?.message?.data?.map((filter: any) => {
+        if (!filter?.values?.length) return null;
         return (
           <div className="widgets mb-11">
             <h4 className="font-size-6 font-weight-semibold mb-6">

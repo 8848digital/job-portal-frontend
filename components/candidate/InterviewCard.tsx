@@ -9,6 +9,7 @@ import {
 } from "@/services/api/candidate/candidate-api";
 import { InterviewOffer, InterviewSlot } from "@/interfaces/candidate-interface";
 import { dateTimeText, slotText } from "@/components/candidate/candidate-dates";
+import useRefusal from "@/hooks/candidate/use-refusal";
 import useSingleAction from "@/hooks/candidate/use-single-action";
 import styles from "@/styles/candidate-pages.module.css";
 
@@ -48,7 +49,7 @@ const InterviewCard = ({ application, interview, onChanged }: InterviewCardProps
   const headingId = useId();
   const noteId = useId();
   const { busy, run } = useSingleAction();
-  const [error, setError] = useState("");
+  const [error, setError] = useRefusal(interview.reply?.state);
   // The portal's receipt, shown until the list read after it carries the reply.
   const [sent, setSent] = useState("");
   const [otherOpen, setOtherOpen] = useState(false);
@@ -86,12 +87,19 @@ const InterviewCard = ({ application, interview, onChanged }: InterviewCardProps
 
   const round = interview.round ? <p className="font-size-3 text-gray mb-3">{interview.round}</p> : null;
 
+  const refusal = error ? (
+    <div className="alert alert-danger font-size-3 py-3" role="alert">
+      {error}
+    </div>
+  ) : null;
+
   if (interview.state === "booked") {
     return (
       <section className={styles.card} aria-labelledby={headingId}>
         <h4 id={headingId} className="font-size-5 text-black-2 mb-2">
           Your interview is booked
         </h4>
+        {refusal}
         {round}
         {interview.booked && (
           <div className={styles.row}>
@@ -105,17 +113,19 @@ const InterviewCard = ({ application, interview, onChanged }: InterviewCardProps
 
   if (interview.state === "closed") {
     // Listed only for the message of the last answer.
-    const message = reply?.message || error;
-    if (!message) return null;
+    if (!reply?.message && !error) return null;
     return (
       <section className={styles.card} aria-labelledby={headingId}>
         <h4 id={headingId} className="font-size-5 text-black-2 mb-2">
           Your interview
         </h4>
         {round}
-        <p className="font-size-3 text-black-2 mb-0" role="status">
-          {message}
-        </p>
+        {refusal}
+        {reply?.message && (
+          <p className="font-size-3 text-black-2 mb-0" role="status">
+            {reply.message}
+          </p>
+        )}
       </section>
     );
   }
@@ -139,6 +149,7 @@ const InterviewCard = ({ application, interview, onChanged }: InterviewCardProps
         Choose your interview time
       </h4>
       {round}
+      {refusal}
 
       {waiting ? (
         <div role="status">
@@ -157,11 +168,6 @@ const InterviewCard = ({ application, interview, onChanged }: InterviewCardProps
               role={reply.state === "refused" ? "alert" : "status"}
             >
               {reply.message}
-            </div>
-          )}
-          {error && (
-            <div className="alert alert-danger font-size-3 py-3" role="alert">
-              {error}
             </div>
           )}
           {deadline && (

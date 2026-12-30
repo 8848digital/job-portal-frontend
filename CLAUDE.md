@@ -62,6 +62,8 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
   (`server/portal-jobs.ts`). A field reaches these pages only when it is picked in `server/job-fields.ts`; the
   portal's HTML never does, only its text. When the portal does not answer, the page is sent without openings and
   the browser loads them. Structured data for jobs: `components/job-details/job-posting.tsx`.
+- Name an opening with `components/job-details/job-names.ts`. In the applied and saved jobs `job_title` is the id of
+  the opening and `opening_title` its title; compare openings by id, never by designation.
 - Files uploaded to Frappe return relative paths — build their address with `fileUrl()` of `app-config.ts`.
 - Read env only via `CONSTANTS`; when adding a new variable, use literal
   `process.env.NEXT_PUBLIC_X` access in `app-config.ts`, and add it to `.env.example` and the table above.

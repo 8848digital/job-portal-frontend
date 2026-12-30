@@ -2,111 +2,51 @@ import Link from "next/link";
 import { toast } from "react-toastify";
 import { isPhoneRefusal } from "@/validation/phoneValidation";
 import AddPhoneNotice from "@/components/AddPhoneNotice";
+import JobTags from "@/components/JobTags";
+import { openingNames, shortText } from "@/components/job-details/job-names";
 import { jobsData } from "../datasets/jobs-data";
 // import { company } from "../public/image/l1/png/feature-brand-1.png";
 
 const FeaturedJobsGridCard = ({
   jobListData,
   createJobApplicantFunction,
-  appliedJobsDesignationSet,
-  savedJobsDesignationSet,
+  isApplied,
+  isSaved,
 }: any) => {
-  const showWorkingModuleAndEmploymentType = (job: any) => {
-    if (
-      job.hasOwnProperty("working_module") &&
-      job.hasOwnProperty("employement_type")
-    ) {
-      return (
-        <>
-          <ul className="list-unstyled mb-1 card-tag-list">
-            <li>
-              <a
-                href=""
-                className="bg-regent-opacity-15 text-denim font-size-3 rounded-3"
-              >
-                <i className="icon icon-pin-3 mr-2 font-weight-bold"></i>{" "}
-                {job?.working_module}
-              </a>
-            </li>
-            <li>
-              <a
-                href=""
-                className="bg-regent-opacity-15 text-orange font-size-3 rounded-3"
-              >
-                <i className="fa fa-briefcase mr-2 font-weight-bold"></i>{" "}
-                {job?.employement_type}
-              </a>
-            </li>
-          </ul>
-        </>
-      );
-    } else {
-      return (
-        <>
-          <ul className="list-unstyled mb-1 card-tag-list">
-            <li>
-              <a
-                href=""
-                className="bg-regent-opacity-15 text-denim font-size-3 rounded-3"
-              >
-                <i className="icon icon-pin-3 mr-2 font-weight-bold"></i>{" "}
-                On-Site
-              </a>
-            </li>
-            <li>
-              <a
-                href=""
-                className="bg-regent-opacity-15 text-orange font-size-3 rounded-3"
-              >
-                <i className="fa fa-briefcase mr-2 font-weight-bold"></i>{" "}
-                Full-Time
-              </a>
-            </li>
-          </ul>
-        </>
-      );
-    }
-  };
   return (
     <>
       {jobListData?.slice(0, 6)?.map((job: any, index: number) => {
+        const { title, role } = openingNames(job);
+        const summary = shortText(job?.job_summary, 80);
         return (
-          <div className="col-12 col-lg-4 h-100 col-md-6" key={job.id}>
+          <div className="col-12 col-lg-4 h-100 col-md-6" key={job.name}>
             <div className="bg-white rounded-4 mb-9 feature-cardOne-adjustments">
               {/* <div className="d-block mb-7">
                 <a href="#">
                   <img src="./image/l1/png/feature-brand-1.png" alt="" />
                 </a>
               </div> */}
-              <div className="job_title">
+              <div className="job_title" style={{ maxHeight: "none", height: "auto" }}>
                 <h5 className="mt-n4">
                   <Link
                     // href={`/job-details/${job?.name?.replaceAll("/","%2F")}`}
                     href={`/job-details/${encodeURIComponent(job?.name)}`}
                     className=" text-black-2 font-weight-bold"
                   >
-                    {job?.designation}
+                    {title}
                   </Link>
                 </h5>
+                {role && <p className="font-size-4 text-gray mb-3">{role}</p>}
               </div>
-              {showWorkingModuleAndEmploymentType(job)}
+              <JobTags workingModule={job?.working_module} employmentType={job?.employement_type} />
               <div className="job_summary">
-
-                {
-                  job?.job_summary === null ? '' : <p className="font-size-4 text-gray">{`${job?.job_summary?.slice(
-                    0,
-                    80
-                  )}...`}</p>
-                }
+                {summary && <p className="font-size-4 text-gray">{summary}</p>}
               </div>
 
               <div className="card-btn-group">
-                {appliedJobsDesignationSet?.has(job.designation) ? (
+                {isApplied?.(job) ? (
                   <a
-                    className={`btn btn-green text-uppercase btn-medium rounded-3 ${appliedJobsDesignationSet?.has(job.designation)
-                      ? "disabled"
-                      : null
-                      } `}
+                    className={`btn btn-green text-uppercase btn-medium rounded-3 disabled`}
                   >
                     Applied
                   </a>
@@ -134,12 +74,9 @@ const FeaturedJobsGridCard = ({
                     Apply Now
                   </a>
                 )}
-                {savedJobsDesignationSet?.has(job.designation) ? (
+                {isSaved?.(job) ? (
                   <a
-                    className={`btn btn-outline-mercury text-black-2 text-uppercase btn-medium rounded-3  ${savedJobsDesignationSet?.has(job.designation)
-                      ? "disabled"
-                      : null
-                      }`}
+                    className={`btn btn-outline-mercury text-black-2 text-uppercase btn-medium rounded-3  disabled`}
                   >
                     <i className="icon icon-bookmark-2 font-weight-bold mr-4 font-size-4"></i>{" "}
                     Saved

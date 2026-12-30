@@ -5,11 +5,14 @@ import { CONSTANTS } from "@/services/config/app-config";
 import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { isPhoneRefusal } from "@/validation/phoneValidation";
 import AddPhoneNotice from "@/components/AddPhoneNotice";
+import { nameLine, openingNames } from "@/components/job-details/job-names";
 
 interface ApplyJobModalProps {
   show: boolean;
   onClose: () => void;
   designation: string;
+  /** Title of the opening, shown in place of the designation. */
+  title?: string;
   jobName: string;
   createJobApplicantFunction: (
     designation: string,
@@ -24,6 +27,7 @@ const ApplyJobModal = ({
   show,
   onClose,
   designation,
+  title,
   jobName,
   createJobApplicantFunction,
 }: ApplyJobModalProps) => {
@@ -140,7 +144,7 @@ const ApplyJobModal = ({
           className="font-size-6 font-weight-bold"
           style={{ color: "#1b2d5b" }}
         >
-          Apply for {designation}
+          Apply for {nameLine(openingNames({ job_title: title, designation }))}
         </Modal.Title>
       </Modal.Header>
 

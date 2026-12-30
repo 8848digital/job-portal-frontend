@@ -1,5 +1,6 @@
 import { APIDataTypes } from "@/interfaces/api-data-types";
 import ErrorNotice from "@/components/ErrorNotice";
+import { openingMatcher } from "@/components/job-details/job-names";
 import FilterSection from "./filter-section";
 import JobSearch from "./job-search";
 import JobsCardContainer from "./jobs-card-container";
@@ -20,13 +21,6 @@ const JobsListMaster = ({
   appliedJobsQuery,
   savedJobsQuery,
 }: any) => {
-  const appliedJobsDesignationSet = new Set(
-    appliedJobsQuery?.map((item: any) => item.designation)
-  );
-  const savedJobsDesignationSet = new Set(
-    savedJobsQuery?.map((item: any) => item.designation)
-  );
-  // console.log("applicant ", appliedJobsDesignationSet);
   return (
     <div className="bg-default-1 pt-24 pt-lg-28 pb-13 pb-lg-25">
       {/* job-listing class added */}
@@ -84,9 +78,8 @@ const JobsListMaster = ({
                     data={jobListData}
                     error={jobListError}
                     createJobApplicantFunction={createJobApplicantFunction}
-                    appliedJobsDesignationSet={appliedJobsDesignationSet}
-                    savedJobsDesignationSet={savedJobsDesignationSet}
-                    appliedJobsQuery={appliedJobsQuery}
+                    isApplied={openingMatcher(appliedJobsQuery)}
+                    isSaved={openingMatcher(savedJobsQuery)}
                   />
                 )}
               </div>
