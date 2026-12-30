@@ -1,5 +1,5 @@
 import { ProfileInterface } from "@/interfaces/profile-interface";
-import { CONSTANTS } from "@/services/config/app-config";
+import { fileUrl } from "@/services/config/app-config";
 import UploadFileApi from "@/services/api/auth_api/upload_file_api";
 import UpdateProfileAPI from "@/services/api/profile_api/update_profile_api";
 import { GENERIC_ERROR } from "@/services/api/portal-message";
@@ -295,10 +295,10 @@ const ProfileInfoCard = ({ isLoading, data, error, onRefresh }: ProfileInterface
               </Form.Label>
 
               {/* Current resume link */}
-              {uploadedFileUrl && !selectedFile && (
+              {uploadedFileUrl && !selectedFile && fileUrl(uploadedFileUrl) && (
                 <div className="mb-3">
                   <a
-                    href={`${CONSTANTS.API_BASE_URL}${uploadedFileUrl}`}
+                    href={fileUrl(uploadedFileUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="font-size-3 text-primary"

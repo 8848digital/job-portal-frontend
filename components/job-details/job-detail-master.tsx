@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { job_details_data } from "../../datasets/job-details";
 import { APIDataTypes } from "@/interfaces/api-data-types";
+import { FIELDS } from "@/services/config/app-config";
 import ResumeScore from "@/components/ResumeScore";
 import { useState } from "react";
 import { useSelector } from "react-redux";
@@ -354,7 +355,7 @@ const JobDetailMaster = ({
                           />
                         ) : (
                           <JobDescriptionHtml
-                            html={data?.message?.data?.custom_job_description}
+                            html={data?.message?.data?.[FIELDS.description]}
                           />
                         )}
                         {/* <p className="font-size-4 text-black-2 mb-7">

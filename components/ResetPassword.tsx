@@ -65,8 +65,8 @@ const ResetPassword: React.FC = () => {
                   try {
                     const response = await ResetPasswordAPI(
                       values.email,
-                      values.new_password
-                      //   login?.token
+                      values.new_password,
+                      router.query.token
                     );
                     if (response?.msg === "success") {
                       toast.success("Password Reset successful", {
