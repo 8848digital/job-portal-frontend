@@ -11,6 +11,7 @@ const ForgetPasswordLinkAPI =async (email?:any, token?:any) => {
     const entity = "registration";
 
     const params = `?version=${version}&method=${method}&entity=${entity}`;
+    // token_ready: the reset page sends the token of the mailed link back.
     const link:any = encodeURIComponent(`${CONSTANTS.SITE_URL}/reset-password`)
     const config = {
         headers: {
@@ -21,7 +22,7 @@ const ForgetPasswordLinkAPI =async (email?:any, token?:any) => {
     };
     await axios
         .post(
-            `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}&email=${encodeURIComponent(email ?? "")}&link=${link}`,undefined,config)
+            `${CONSTANTS.API_BASE_URL}${CONSTANTS.API_MANDATE_PARAMS}${params}&email=${encodeURIComponent(email ?? "")}&link=${link}&token_ready=1`,undefined,config)
         .then((res) => {
             response = readAnswer(res.data);
         })
