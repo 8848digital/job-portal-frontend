@@ -1,0 +1,54 @@
+/* Candidate pages: application status, interview time, offer, joining documents. */
+
+.chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.card {
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* A button that reads as a link; the theme gives every .btn a fixed size. */
+.linkButton {
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  line-height: 1.5 !important;
+  font-weight: 600 !important;
+}
+
+.note {
+  height: auto !important;
+  min-height: 80px;
+  font-size: 14px;
+  line-height: 1.5;
+}

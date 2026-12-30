@@ -3,10 +3,11 @@ import CreateJobApplicantAPI from "@/services/api/jobs-list/create-job-applicant
 import { get_access_token } from "@/store/slices/auth_slice/login_slice";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import useProfileQuery from "../profile_hooks";
+import { forgetReferral, referralFor, rememberReferral } from "./referral";
 
 const useJobDetail = () => {
   const router = useRouter();
@@ -18,6 +19,11 @@ const useJobDetail = () => {
     queryKey: ["job-detail", query.jobID],
     queryFn: () => GETJobDetailAPI(query.jobID),
   });
+
+  // A referral link's code (`?ref=`) is kept for this opening until the candidate applies.
+  useEffect(() => {
+    if (router.isReady) rememberReferral(query.jobID, query.ref);
+  }, [router.isReady, query.jobID, query.ref]);
 
   const {
     appliedJobsQuery,
@@ -38,13 +44,17 @@ const useJobDetail = () => {
       tokenFromStore.token !== null &&
       tokenFromStore.token !== undefined
     ) {
+      // Sent with an application only, not when a job is saved.
+      const referral =
+        status === "Apply" ? referralFor(name) || referralFor(query.jobID) : "";
       const callAPIForCreatingJobApplicant = await CreateJobApplicantAPI(
         tokenFromStore.token,
         designation,
         name,
         status,
         resume,
-        consent
+        consent,
+        referral
       );
       // console.log(
       //   "applicant creation api successfull in hook",
@@ -53,6 +63,10 @@ const useJobDetail = () => {
 
       if (callAPIForCreatingJobApplicant?.status === 200) {
         if (callAPIForCreatingJobApplicant?.data?.message?.msg === "success") {
+          if (status === "Apply") {
+            forgetReferral(name);
+            forgetReferral(query.jobID);
+          }
           toast.success(`Your Application has been Received!`, {
             autoClose: 3000,
             className: "custom-toast", // Close the notification after 3 seconds

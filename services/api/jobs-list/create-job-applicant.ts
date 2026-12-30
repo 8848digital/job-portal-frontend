@@ -8,7 +8,8 @@ const CreateJobApplicantAPI = async (
   name: string,
   status: string,
   resume?: string,
-  consent?: number
+  consent?: number,
+  referral?: string
 ) => {
 
   let response: any;
@@ -23,6 +24,11 @@ const CreateJobApplicantAPI = async (
   // Sent only when the applicant ticked the consent box in the apply dialog.
   if (consent === 1) {
     params += `&consent=1`;
+  }
+  // The code of a referral link, in the portal's `ref`. Only a code of the
+  // allowed characters and length is sent; the portal ignores an invalid one.
+  if (referral && /^[A-Za-z0-9_-]{1,64}$/.test(referral)) {
+    params += `&ref=${referral}`;
   }
   const config = {
     headers: {

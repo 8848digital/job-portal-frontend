@@ -11,6 +11,8 @@ import JobSectionsView, {
   hasSectionContent,
 } from "@/components/job-details/job-sections";
 import JobDescriptionHtml from "@/components/job-details/job-description-html";
+import useMyApplications from "@/hooks/candidate/my-applications-hook";
+import ApplicationProgress from "@/components/candidate/ApplicationProgress";
 
 const JobDetailMaster = ({
   isLoading,
@@ -25,6 +27,15 @@ const JobDetailMaster = ({
   const token = authState?.token ?? "";
 
   const [showApplyModal, setShowApplyModal] = useState(false);
+  // The candidate's own application for this opening, when the portal reports one.
+  const myApplications = useMyApplications();
+  const openingName = data?.message?.data?.name;
+  const myApplication =
+    typeof openingName === "string" && openingName !== ""
+      ? myApplications.applications.find(
+          (item) => item.job_title === openingName
+        )
+      : undefined;
   const appliedJobsDesignationSet = new Set(
     appliedJobsQuery?.map((item: any) => item.designation)
   );
@@ -171,6 +182,19 @@ const JobDetailMaster = ({
                       {/* card-btn-group end */}
                     </div>
                   </div>
+                  {myApplication && (
+                    <div className="row">
+                      <div className="col-12">
+                        <h4 className="font-size-5 text-black-2 mb-4">
+                          Your application
+                        </h4>
+                        <ApplicationProgress
+                          application={myApplication}
+                          onChanged={myApplications.refresh}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 {/* job opening data main ends */}
 
@@ -380,7 +404,10 @@ const JobDetailMaster = ({
       </div>
       <ApplyJobModal
         show={showApplyModal}
-        onClose={() => setShowApplyModal(false)}
+        onClose={() => {
+          setShowApplyModal(false);
+          myApplications.refresh();
+        }}
         designation={data?.message?.data?.designation || ""}
         jobName={data?.message?.data?.name || ""}
         createJobApplicantFunction={createJobApplicantFunction}

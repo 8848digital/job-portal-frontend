@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import useProfileQuery from "./profile_hooks";
+import { forgetReferral, referralFor } from "./job-detail/referral";
 
 const useJobsList = () => {
   // console.log("query client check");
@@ -154,19 +155,21 @@ const useJobsList = () => {
     resume?: string,
     consent?: number
   ) => {
-    console.log("token", tokenFromStore.token);
     if (
       tokenFromStore.token !== "" &&
       tokenFromStore.token !== null &&
       tokenFromStore.token !== undefined
     ) {
+      // The code of a referral link opened earlier for this opening, see referral.ts.
+      const referral = status === "Apply" ? referralFor(name) : "";
       const callAPIForCreatingJobApplicant = await CreateJobApplicantAPI(
         tokenFromStore.token,
         designation,
         name,
         status,
         resume,
-        consent
+        consent,
+        referral
       );
       // console.log(
       //   "applicant creation api successfull in hook",
@@ -175,6 +178,7 @@ const useJobsList = () => {
 
       if (callAPIForCreatingJobApplicant?.status === 200) {
         if (callAPIForCreatingJobApplicant?.data?.message?.msg === "success") {
+          if (status === "Apply") forgetReferral(name);
           toast.success(`Your Application has been Received!`, {
             autoClose: 3000,
             className: "custom-toast", // Close the notification after 3 seconds
