@@ -17,7 +17,6 @@ const NavbarMobile = () => {
   const [isSticky, setIsSticky] = useState(false);
   const login = useSelector(get_access_token);
   const loginCheck = login.user;
-  console.log("token login", login);
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 0) {
@@ -45,7 +44,6 @@ const NavbarMobile = () => {
     LogoutList();
     dispatch(ClearToken());
     localStorage.removeItem("LoggedIn");
-    console.log("Logged out");
     toast.success("Logout successful", {
       autoClose: 3000,
       className: "custom-toast", // Close the notification after 3 seconds
@@ -53,7 +51,6 @@ const NavbarMobile = () => {
     setTimeout(() => {
       router.push("/");
     }, 1000);
-    console.log("logout called");
   };
 
   return (

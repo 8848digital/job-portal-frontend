@@ -38,7 +38,6 @@ const NavSection = () => {
   const [LoggedIn, setLoggedIn] = useState<any>(false);
   const login = useSelector(get_access_token);
   const loginCheck = login.user;
-  console.log("token login check", loginCheck);
   let isLoggedIn: any;
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -50,7 +49,6 @@ const NavSection = () => {
     LogoutList();
     dispatch(ClearToken());
     localStorage.removeItem("LoggedIn");
-    console.log("Logged out");
     toast.success("Logout successful", {
       autoClose: 3000,
       className: "custom-toast", // Close the notification after 3 seconds
@@ -58,7 +56,6 @@ const NavSection = () => {
     setTimeout(() => {
       router.push("/");
     }, 1000);
-    console.log("logout called");
   };
   return (
     <>

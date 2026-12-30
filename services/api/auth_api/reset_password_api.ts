@@ -28,10 +28,8 @@ const ResetPasswordAPI = async (email?: any, new_password?: any, token?: any) =>
             config)
         .then((res) => {
             response = res?.data?.message?.msg;
-            console.log(response, "pass reset response in api");
         })
         .catch((err) => {
-            console.log(err, "response in api");
         });
     return response;
 }

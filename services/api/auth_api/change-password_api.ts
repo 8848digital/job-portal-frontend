@@ -28,10 +28,8 @@ const ChangePasswordAPI = async (old_password?: any, new_password?: any, token?:
             config)
         .then((res) => {
             response = res?.data?.message?.msg;
-            console.log(response, "pass change response in api");
         })
         .catch((err) => {
-            console.log(err, "response in api");
         });
     return response;
 }

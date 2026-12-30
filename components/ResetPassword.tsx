@@ -67,7 +67,6 @@ const ResetPassword: React.FC = () => {
                       values.new_password
                       //   login?.token
                     );
-                    console.log(response);
                     if (response === "success") {
                       toast.success("Password Reset successful", {
                         autoClose: 3000,
