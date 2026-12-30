@@ -2,6 +2,7 @@ import React from "react";
 import { CandidateApplication } from "@/interfaces/candidate-interface";
 import ApplicationStatusView from "@/components/candidate/ApplicationStatusView";
 import InterviewCard from "@/components/candidate/InterviewCard";
+import OfferCard from "@/components/candidate/OfferCard";
 
 interface ApplicationProgressProps {
   application: CandidateApplication;
@@ -22,6 +23,13 @@ const ApplicationProgress = ({ application, onChanged }: ApplicationProgressProp
           onChanged={onChanged}
         />
       ))}
+      {application.offer && (
+        <OfferCard
+          application={application.application}
+          offer={application.offer}
+          onChanged={onChanged}
+        />
+      )}
     </div>
   );
 };
