@@ -65,6 +65,7 @@ All backend/site URLs come from environment variables — **do not hardcode URLs
 - Name an opening with `components/job-details/job-names.ts`. In the applied and saved jobs `job_title` is the id of
   the opening and `opening_title` its title; compare openings by id, never by designation.
 - Files uploaded to Frappe return relative paths — build their address with `fileUrl()` of `app-config.ts`.
+  A private resume (`isPrivateFile()`) has no link: `OpenOwnResume` fetches it with the candidate's sign-in.
 - Read env only via `CONSTANTS`; when adding a new variable, use literal
   `process.env.NEXT_PUBLIC_X` access in `app-config.ts`, and add it to `.env.example` and the table above.
 - Import alias `@/*` maps to the repo root.

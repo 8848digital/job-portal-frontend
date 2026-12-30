@@ -133,6 +133,29 @@ const FILE_TYPES: Record<string, string> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
+/** Reads the resume of the signed-in candidate; null when there is none or the sign-in has ended. */
+export const readOwnResume = async (
+  origin: string,
+  request: IncomingMessage
+): Promise<{ type: string; bytes: Buffer } | null> => {
+  const headers = headersFor(request);
+  if (!headers.Authorization) return null;
+  try {
+    const answer = await fetch(`${origin}${SDK_PATH}?version=v2&entity=profile&method=get_resume`, {
+      headers: { ...headers, Accept: "*/*" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    // A refusal is JSON; a file is one of the kinds below.
+    const type = (answer.headers.get("content-type") || "").split(";")[0].trim();
+    if (answer.status !== 200 || Object.values(FILE_TYPES).indexOf(type) === -1) return null;
+    return { type, bytes: Buffer.from(await answer.arrayBuffer()) };
+  } catch {
+    console.error("The portal did not answer a file request.");
+    return null;
+  }
+};
+
 /** Reads one public resume of the portal by its bare file name; null when there is none. */
 export const readPublicFile = async (
   origin: string,
