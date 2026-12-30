@@ -70,7 +70,7 @@ const ProfileMasterNew = () => {
                 {/* Said only when the list has loaded and is empty. */}
                 {!appliedJobsQuery.isLoading && !appliedJobsQuery.error && !(appliedJobsQuery.data && appliedJobsQuery.data.length > 0) && (
                   <div>
-                    <p>No Applied Jobs<span><Link className="nav-link text-primary" href="/jobs">Click to Apply</Link></span></p>
+                    <p>You have not applied for any job yet. <Link className="text-primary" href="/jobs">Browse jobs</Link></p>
                   </div>
                 )}
                 {myApplications.error && (
@@ -133,7 +133,7 @@ const ProfileMasterNew = () => {
                   </div>
                 ) : (
                   <div>
-                    <p>No Saved Jobs<span><Link className="nav-link text-primary" href="/jobs">Click to Save</Link></span></p>
+                    <p>You have not saved any jobs yet. <Link className="text-primary" href="/jobs">Browse jobs</Link></p>
                   </div>
                 )}
 

@@ -31,6 +31,7 @@ const REWORDED: Record<string, string> = {
   "You have already applied for the same job": "You have already applied for this job.",
   "You Have already saved the same Job": "You have already saved this job.",
   "You have already saved the same job": "You have already saved this job.",
+  "The file content does not match its extension.": "This file cannot be read. Please upload another one.",
   "Entity Not Found!": BY_STATUS[404],
   "Method Not Found!": BY_STATUS[404],
   "Version Not Found!": BY_STATUS[404],

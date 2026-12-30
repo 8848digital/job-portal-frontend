@@ -3,6 +3,7 @@ import { APIDataTypes } from "@/interfaces/api-data-types";
 import loading from "../../styles/jobs-list-loading.module.css";
 import React from "react";
 import Link from "next/link";
+import { categoryPath } from "@/components/jobs-listing/job-filters";
 
 const ExploreByCategory = () => {
   const { isLoading, data, error }: APIDataTypes = useCategories();
@@ -56,7 +57,7 @@ const ExploreByCategory = () => {
         </div>
       </div>
     );
-  } else if (error) {
+  } else if (error || !(data?.message?.data?.length > 0)) {
     return <></>;
   } else {
     return (
@@ -87,17 +88,19 @@ const ExploreByCategory = () => {
                     key={index}
                   >
                     <Link
-                      href="/jobs"
+                      href={categoryPath(category?.name || category?.title)}
                       className="icon-color bg-white border border-color-2 rounded-4 pl-9 pt-10 pb-3 pr-7 hover-shadow-1 mb-9 d-block w-100"
                     >
                       <div className="d-flex flex-column just-content-center align-items-center">
-                        <div className=" icon-green bg-blue-opacity-1 square-70 rounded-4 mb-7 font-size-7">
-                          <i className={`${category?.icon}`}></i>
-                        </div>
+                        {category?.icon && (
+                          <div className=" icon-green bg-blue-opacity-1 square-70 rounded-4 mb-7 font-size-7">
+                            <i className={category.icon}></i>
+                          </div>
+                        )}
 
                         <div className="">
                           <h5 className="font-size-5 font-weight-semibold text-black-2 line-height-1">
-                            {category?.title}
+                            {category?.title || category?.name}
                           </h5>
                         </div>
                       </div>

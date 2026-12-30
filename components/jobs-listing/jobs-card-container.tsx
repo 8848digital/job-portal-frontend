@@ -7,9 +7,8 @@ const JobsCardContainer = ({
   data,
   error,
   createJobApplicantFunction,
-  appliedJobsDesignationSet,
-  savedJobsDesignationSet,
-  appliedJobsQuery,
+  isApplied,
+  isSaved,
 }: any) => {
   if (isLoading) {
     return (
@@ -23,9 +22,8 @@ const JobsCardContainer = ({
       <JobsGridCard
         jobsData={data}
         createJobApplicantFunction={createJobApplicantFunction}
-        appliedJobsDesignationSet={appliedJobsDesignationSet}
-        savedJobsDesignationSet={savedJobsDesignationSet}
-        appliedJobsQuery={appliedJobsQuery}
+        isApplied={isApplied}
+        isSaved={isSaved}
       />
     </div>
   );

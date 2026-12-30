@@ -13,10 +13,11 @@ const texts = (value: unknown): string[] =>
 /** One opening of the list, as the cards on /jobs read it. */
 export const listedJob = (row: Row) => ({
   name: text(row.name),
+  job_title: text(row.job_title),
   designation: text(row.designation),
   modified: text(row.modified),
-  job_summary: text(row.job_summary)?.slice(0, 80) ?? null,
-  // The cards look at whether these two are there at all.
+  // One more than a card shows, so that it can tell whether something is left out.
+  job_summary: text(row.job_summary)?.trim().slice(0, 81) ?? null,
   ...("working_module" in row ? { working_module: text(row.working_module) } : {}),
   ...("employement_type" in row ? { employement_type: text(row.employement_type) } : {}),
 });
@@ -26,6 +27,7 @@ export const detailedJob = (row: Row, name: string) => {
   const sections = (typeof row.sections === "object" && row.sections !== null ? row.sections : {}) as Row;
   return {
     name: text(row.name) ?? name,
+    job_title: text(row.job_title),
     designation: text(row.designation),
     modified: text(row.modified),
     employement_type: texts(row.employement_type),

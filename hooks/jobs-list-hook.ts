@@ -12,6 +12,7 @@ import useProfileQuery from "./profile_hooks";
 import { forgetReferral, referralFor } from "./job-detail/referral";
 import { visitSource } from "./visit-source";
 import type { ListedJob } from "@/server/job-fields";
+import { readFilters } from "@/components/jobs-listing/job-filters";
 
 /** `serverJobs` are the openings the page was built with; they are shown at once and read again. */
 const useJobsList = (serverJobs?: ListedJob[]) => {
@@ -123,17 +124,10 @@ const useJobsList = (serverJobs?: ListedJob[]) => {
         error: "",
       });
     }
-    let url_query: any = [];
-    if (router?.query?.filter) {
-      try {
-        JSON.parse(`${router.query.filter}`).forEach((item: any) => {
-          url_query.push(...item.value);
-        });
-      } catch {
-        // An address with a filter that cannot be read lists every job.
-        url_query = [];
-      }
-    }
+    const filters = readFilters(router?.query?.filter);
+    // A page opened with a filter in its address shows it as ticked.
+    setSelectedFilters(filters);
+    const url_query = filters.flatMap((filter) => filter.value);
     try {
       const data: any = await GetJobsListAPI(url_query);
       setJobsListQuery({ isLoading: false, data, error: "" });

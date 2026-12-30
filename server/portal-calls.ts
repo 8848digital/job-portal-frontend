@@ -18,7 +18,7 @@ const CALLS: Record<string, PortalCall> = {
   "registration.customer_signup": post("email", "password", ...PROFILE),
   "registration.change_password": post("old_password", "new_password"),
   "registration.reset_password": post("email", "new_password", "token"),
-  "registration.send_reset_link": post("email", "link"),
+  "registration.send_reset_link": post("email", "link", "token_ready"),
   "resume_upload.upload": post(),
   "profile.get_profile": get(),
   "profile.update_profile": { verbs: ["PUT"], fields: PROFILE },

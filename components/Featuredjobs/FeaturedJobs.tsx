@@ -2,6 +2,7 @@ import FeaturedJobsGridCard from "@/cards/featured-jobs-grid-card";
 import useJobsList from "@/hooks/jobs-list-hook";
 import React from "react";
 import ErrorNotice from "@/components/ErrorNotice";
+import { openingMatcher } from "@/components/job-details/job-names";
 import JobsListLoading from "../jobs-listing/jobs-list-loading";
 
 const FeaturedJobs = () => {
@@ -13,12 +14,6 @@ const FeaturedJobs = () => {
     createJobApplicantFunction,
   }: any = useJobsList();
 
-  const appliedJobsDesignationSet = new Set(
-    appliedJobsQuery?.data?.map((item: any) => item.designation)
-  );
-  const savedJobsDesignationSet = new Set(
-    savedJobsQuery?.data?.map((item: any) => item.designation)
-  );
   const renderCards = () => {
     if (jobsListQuery.isLoading) {
       return (
@@ -36,8 +31,8 @@ const FeaturedJobs = () => {
             jobListData={jobsListQuery.data}
             jobListError={jobsListQuery.error}
             createJobApplicantFunction={createJobApplicantFunction}
-            appliedJobsDesignationSet={appliedJobsDesignationSet}
-            savedJobsDesignationSet={savedJobsDesignationSet}
+            isApplied={openingMatcher(appliedJobsQuery?.data)}
+            isSaved={openingMatcher(savedJobsQuery?.data)}
           />
         </>
       );

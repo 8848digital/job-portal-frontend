@@ -1,6 +1,7 @@
 import React from "react";
 import type { DetailedJob } from "@/server/job-fields";
 import { cleanList, cleanText, LIST_SECTIONS, toParagraphs } from "@/components/job-details/job-sections";
+import { nameLine, openingNames } from "@/components/job-details/job-names";
 import { publicUrl } from "@/services/config/app-config";
 
 // The structured data of an open job (https://schema.org/JobPosting). A value the
@@ -38,14 +39,15 @@ export const jobMetaDescription = (job: DetailedJob): string => {
   const text =
     cleanText(job.sections.summary) || cleanText(job.job_summary) || job.description_text.join(" ");
   const line = text.replace(/\s+/g, " ");
-  if (!line) return `${job.designation} at 8848 Digital. See the details and apply online.`;
+  if (!line) return `${nameLine(openingNames(job))} at 8848 Digital. See the details and apply online.`;
   if (line.length <= MAX_META) return line;
   return `${line.slice(0, MAX_META - 1).replace(/\s+\S*$/, "")}…`;
 };
 
 const jobPosting = (job: DetailedJob, path: string) => {
   const description = descriptionHtml(job);
-  if (!job.designation || !description) return null;
+  const { title } = openingNames(job);
+  if (!title || !description) return null;
   const types = job.employement_type
     .map((type) => EMPLOYMENT[type.toLowerCase().replace(/[^a-z]/g, "")])
     .filter((type, index, all) => type && all.indexOf(type) === index);
@@ -54,7 +56,7 @@ const jobPosting = (job: DetailedJob, path: string) => {
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
-    title: job.designation,
+    title,
     description,
     ...(publicUrl(path) ? { url: publicUrl(path) } : {}),
     ...(DATE.test(job.posted_on || "") ? { datePosted: job.posted_on?.slice(0, 10) } : {}),

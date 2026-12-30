@@ -7,9 +7,10 @@ import {
   NOTE_MAX_LENGTH,
   respondToOffer,
 } from "@/services/api/candidate/candidate-api";
-import { OfferAnswer, OfferNotice } from "@/interfaces/candidate-interface";
+import { OfferAnswer, OfferNotice, ReplyKind } from "@/interfaces/candidate-interface";
 import { dayText } from "@/components/candidate/candidate-dates";
 import JoiningDocumentRow from "@/components/candidate/JoiningDocumentRow";
+import useRefusal from "@/hooks/candidate/use-refusal";
 import useSingleAction from "@/hooks/candidate/use-single-action";
 import styles from "@/styles/candidate-pages.module.css";
 
@@ -22,6 +23,11 @@ interface OfferCardProps {
 }
 
 const SENT = "Your answer is sent. We will confirm it here shortly.";
+/** Which answer is on its way, for a tab that did not send it itself. */
+const WAITING: Partial<Record<ReplyKind, string>> = {
+  offer_accept: "You accepted this offer. We will confirm it here shortly.",
+  offer_decline: "You declined this offer. We will confirm it here shortly.",
+};
 
 const HEADINGS: Record<OfferNotice["state"], string> = {
   open: "You have an offer",
@@ -41,7 +47,7 @@ const OfferCard = ({ application, offer, onChanged }: OfferCardProps) => {
   const headingId = useId();
   const reasonId = useId();
   const { busy, run } = useSingleAction();
-  const [error, setError] = useState("");
+  const [error, setError] = useRefusal(offer.reply?.state);
   // The portal's receipt, shown until the list read after it carries the reply.
   const [sent, setSent] = useState("");
   const [declineOpen, setDeclineOpen] = useState(false);
@@ -84,9 +90,15 @@ const OfferCard = ({ application, offer, onChanged }: OfferCardProps) => {
       )}
       {offer.message && <p className="font-size-3 text-black-2 mb-3">{offer.message}</p>}
 
+      {error && (
+        <div className="alert alert-danger font-size-3 py-3" role="alert">
+          {error}
+        </div>
+      )}
+
       {offer.state === "open" && answered && (
         <p className="font-size-3 text-black-2 mb-0" role="status">
-          {sent || reply?.message || SENT}
+          {sent || reply?.message || (reply && WAITING[reply.kind]) || SENT}
         </p>
       )}
 
@@ -98,11 +110,6 @@ const OfferCard = ({ application, offer, onChanged }: OfferCardProps) => {
           {reply?.message && (
             <div className="alert alert-warning font-size-3 py-3" role="alert">
               {reply.message}
-            </div>
-          )}
-          {error && (
-            <div className="alert alert-danger font-size-3 py-3" role="alert">
-              {error}
             </div>
           )}
           {declineOpen ? (
@@ -174,9 +181,9 @@ const OfferCard = ({ application, offer, onChanged }: OfferCardProps) => {
         </>
       )}
 
-      {offer.state !== "open" && (reply?.message || error) && (
+      {offer.state !== "open" && reply?.message && (
         <p className="font-size-3 text-black-2 mb-3" role="status">
-          {reply?.message || error}
+          {reply.message}
         </p>
       )}
 
