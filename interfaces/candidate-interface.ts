@@ -89,6 +89,8 @@ export interface CandidateApplication {
   application: string;
   /** The opening's id (the `[jobID]` of /job-details). */
   job_title: string;
+  /** The opening's title; empty from an older portal. */
+  opening_title: string;
   designation: string;
   applied_on: string;
   status: ApplicationStatus;

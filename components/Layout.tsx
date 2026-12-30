@@ -8,7 +8,6 @@ import Navbar from "./Navbar/Navbar";
 import { Inter } from "next/font/google";
 const interFont = Inter({
   subsets: ["latin"],
-  variable: "--font-inter",
 });
 
 const Layout = ({ children }: any) => {
@@ -23,7 +22,13 @@ const Layout = ({ children }: any) => {
     router.pathname === "/" || router.pathname === "/hire" ? false : true;
   return (
     <>
-      <div className={`main ${interFont.variable}`}>
+      {/* On the whole document: windows such as the apply form are drawn outside the div below. */}
+      <style jsx global>{`
+        :root {
+          --font-inter: ${interFont.style.fontFamily};
+        }
+      `}</style>
+      <div className="main">
         {/* <Navbar/> */}
         {/* remove below line SG Demo */}
         {toShowHeader ? <Navbar /> : null}

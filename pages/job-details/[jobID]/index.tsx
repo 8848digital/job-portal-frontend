@@ -4,6 +4,7 @@ import ErrorNotice from "@/components/ErrorNotice";
 import MessagePage from "@/components/MessagePage";
 import PageMeta from "@/components/PageMeta";
 import JobPosting, { jobMetaDescription } from "@/components/job-details/job-posting";
+import { nameLine, openingNames } from "@/components/job-details/job-names";
 import { GENERIC_ERROR } from "@/services/api/portal-message";
 import { openingName } from "@/services/api/job-detail/job-detail-api";
 import { jobPath } from "@/services/config/app-config";
@@ -51,7 +52,7 @@ const JobsDetails = ({ job, gone }: JobsDetailsProps) => {
   return (
     <div>
       <PageMeta
-        title={`${opening?.designation} | 8848 Digital`}
+        title={`${nameLine(openingNames(opening)) || "Job details"} | 8848 Digital`}
         description={job && jobMetaDescription(job)}
         path={path}
         hidden={gone}
